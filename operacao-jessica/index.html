@@ -147,6 +147,9 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
 .camp .met span{display:block;font-size:10.5px;color:var(--muted)}.camp .met b{font:800 14px var(--display);font-variant-numeric:tabular-nums}
 .camp .met div.ok b{color:var(--ok)}.camp .met div.bad b{color:var(--bad)}
 .lista{display:flex;flex-direction:column;gap:10px}
+.mt{display:block;font:600 10.5px var(--mono);color:var(--muted);margin-top:2px}
+.cr .mm div.ok,.camp .met div.ok{background:var(--ok-soft)}.cr .mm div.bad,.camp .met div.bad{background:var(--bad-soft)}
+.cr .mm div.ok b{color:var(--ok)}.cr .mm div.bad b{color:var(--bad)}
 @media (max-width:760px){.big4{grid-template-columns:1fr 1fr}.metas,.vs,.veredito{grid-template-columns:1fr}.cascata{height:200px}}
 </style>
 </head><body>
@@ -273,7 +276,7 @@ function tabelaCamp(f,ini,fim){const g={};D.meta.filter(x=>x.f===f&&x.d>=ini&&x.
 function vPagina(){const[ini,fim]=faixa(periodo),m=meta('pagina',ini,fim),f=funilPagina(m),cpa=m.compras?m.gasto/m.compras:null;
   return`<section><h2>Página de vendas · anual R$ 397 · ${nomeP[periodo]}</h2><p class="sub">Anúncio → página → checkout da Greenn</p>
   <div class="big4"><div class="big"><span>Investido c/ imposto</span><b>${R(m.gasto)}</b></div><div class="big"><span>Custo por clique</span><b>${m.cliques?R2(m.gasto/m.cliques):'—'}</b></div>
-  <div class="big"><span>Custo por checkout</span><b>${m.ic?R(m.gasto/m.ic):'—'}</b></div><div class="big ${stCPA(cpa)}"><span>CPA pixel</span><b>${cpa?R(cpa):'—'}</b><small>meta até ${R(D.config.cpa_meta)}</small></div></div></section>
+  <div class="big"><span>Custo por checkout</span><b>${m.ic?R(m.gasto/m.ic):'—'}</b></div><div class="big ${stCPA(cpa)}"><span>CPA pixel</span><b>${cpa?R(cpa):'—'}</b><small>meta ≤ ${R(D.config.cpa_meta)}</small></div></div></section>
   <section><h2>Onde a pessoa para</h2><p class="sub">Verde = passou na régua · vermelho = abaixo · cinza = pouco dado</p>${f.html}<div style="margin-top:14px">${textoGargalo(f.pior)}</div></section>
   <section><h2>Campanhas</h2><p class="sub">A bolinha mostra o CPA contra a meta</p>${tabelaCamp('pagina',ini,fim)}</section>`}
 
@@ -376,14 +379,17 @@ function taxas(t){return{ctr:t.imp?t.cliques/t.imp:null,connect:t.cliques?t.lpv/
   cpa:t.compras?t.gasto/t.compras:null,cpl:t.leads?t.gasto/t.leads:null,cpc:t.cliques?t.gasto/t.cliques:null,cpm:t.imp?t.gasto/t.imp*1000:null,custoChk:t.ic?t.gasto/t.ic:null}}
 const pc=v=>v==null?'—':(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
 const okp=(v,r)=>v==null?'':v>=r?'ok':'bad';
+const okMenor=(v,r)=>v==null?'':v<=r?'ok':'bad';
+const MT={ctr:'meta ≥ 1%',hook:'meta ≥ 25%',connect:'meta ≥ 70%',pag:'meta ≥ 20%',chk:'meta ≥ 20%'};
+const met=(n,v,cl,meta)=>`<div class="${cl||''}"><span>${n}</span><b>${v}</b>${meta?`<small class="mt">${meta}</small>`:''}</div>`;
 const filtrosCr={venda:['Venda (página + quiz)',c=>c.f==='pagina'||c.f==='quiz'],pagina:['Página de vendas',c=>c.f==='pagina'],quiz:['Quiz',c=>c.f==='quiz'],black:['Black (lead)',c=>c.f==='black'],distribuicao:['Seguidores',c=>c.f==='distribuicao']};
 function cardCr(t,marca){const x=taxas(t),lead=t.f==='black'&&!t.compras,img=A.imgs[t.img];
   const custo=lead?['CPL',x.cpl,null]:['CPA',x.cpa,stCPA(x.cpa)];
   return`<div class="cr ${marca||''}"><a class="fig" href="${t.link||'#'}" target="_blank" rel="noopener" title="Ver o anúncio">${img?`<img src="${img}" alt="${String(t.k).replace(/"/g,'')}" loading="lazy">`:''}
    <span class="tag">${t.ativo?'<span class="selo ok">ativo</span>':'<span class="selo nd">pausado</span>'}</span>${t.video?'<span class="play">▶ vídeo</span>':''}</a>
    <div class="cb"><div class="cn">${t.k}</div><div class="cs">${[...t.camps].length} campanha(s) · ${R(t.gasto)} investidos</div>
-   <div class="mm"><div><span>${custo[0]}</span><b class="${custo[2]||''}">${custo[1]!=null?R(custo[1]):'—'}</b></div><div><span>${lead?'Leads':'Compras'}</span><b>${N(lead?t.leads:t.compras)}</b></div><div><span>Custo/checkout</span><b>${x.custoChk!=null?R(x.custoChk):'—'}</b></div>
-    <div><span>CTR</span><b class="${okp(x.ctr,PAD.ctr)}">${pc(x.ctr)}</b></div><div><span>${t.video?'Gancho 3s':'CPC'}</span><b class="${t.video?okp(x.hook,PAD.hook):''}">${t.video?pc(x.hook):(x.cpc!=null?R2(x.cpc):'—')}</b></div><div><span>Pág.→checkout</span><b class="${okp(x.pag,PAD.pag)}">${pc(x.pag)}</b></div></div>
+   <div class="mm">${lead?met('CPL',x.cpl!=null?R(x.cpl):'—'):met('CPA',x.cpa!=null?R(x.cpa):'—',okMenor(x.cpa,D.config.cpa_meta)||(t.gasto>D.config.cpa_meta?'bad':''),'meta ≤ '+R(D.config.cpa_meta))}${met(lead?'Leads':'Compras',N(lead?t.leads:t.compras))}${met('Custo/checkout',x.custoChk!=null?R(x.custoChk):'—')}
+    ${met('CTR',pc(x.ctr),okp(x.ctr,PAD.ctr),MT.ctr)}${t.video?met('Gancho 3s',pc(x.hook),okp(x.hook,PAD.hook),MT.hook):met('CPC',x.cpc!=null?R2(x.cpc):'—')}${lead?met('Clique→visita',pc(x.connect),okp(x.connect,PAD.connect),MT.connect):met('Pág.→checkout',pc(x.pag),okp(x.pag,PAD.pag),MT.pag)}</div>
    ${t.link?`<a class="ver" href="${t.link}" target="_blank" rel="noopener">▶ Ver o anúncio</a>`:''}</div></div>`}
 function vCriativos(){if(!A)return`<section><p class="sub">Carregando os criativos…</p></section>`;const[ini,fim]=faixa(periodo),[nomeF,fn]=filtrosCr[filtroCr];
   const adImg=Object.fromEntries(A.ads.map(a=>[a.id,a.img]));
@@ -400,10 +406,10 @@ function vCriativos(){if(!A)return`<section><p class="sub">Carregando os criativ
   ${piores.length?`<section><h2>${luz('bad')}Piores criativos</h2><p class="sub">${lead?'Maior custo por lead':'Mais dinheiro gasto sem venda ou com o maior CPA'} · não repetir</p><div class="cgrid">${piores.map(t=>cardCr(t,'pior')).join('')}</div></section>`:''}
   <section><h2>Todos os criativos</h2><p class="sub">Do melhor para o pior</p><div class="cgrid">${ord.map(t=>cardCr(t)).join('')||'<p class="sub">Sem gasto no período.</p>'}</div></section>`}
 function cardCamp(t){const x=taxas(t),c=t.c,lead=c.f==='black'&&!t.compras;
-  const m=(n,v,cl)=>`<div class="${cl||''}"><span>${n}</span><b>${v}</b></div>`;
+  const m=met;
   const cpaCl=x.cpa!=null?(x.cpa<=D.config.cpa_meta?'ok':'bad'):(t.gasto>D.config.cpa_meta?'bad':'');
   return`<div class="camp"><div class="linha"><h3>${luz(lead||c.f==='distribuicao'?'nd':(x.cpa!=null?stCPA(x.cpa):(t.gasto>D.config.cpa_meta?'bad':'nd')))}${c.nome.replace(/\[(VENDAS|COMPRA)\]\s*/g,'')}</h3>${c.status==='ACTIVE'?`<span class="selo ok">ativa${c.orc?' · '+R(c.orc)+'/dia':''}</span>`:'<span class="selo nd">pausada</span>'}</div>
-   <div class="met">${m('Investido c/ imposto',R(t.gasto))}${m('CPM',x.cpm!=null?R2(x.cpm):'—')}${m('CTR',pc(x.ctr),okp(x.ctr,PAD.ctr))}${m('CPC',x.cpc!=null?R2(x.cpc):'—')}${c.f==='distribuicao'?m('Seguidores (campanha de perfil)','ver no Gerenciador'):m('Clique → visita',pc(x.connect),okp(x.connect,PAD.connect))+(lead?m('Leads',N(t.leads))+m('CPL',x.cpl!=null?R2(x.cpl):'—'):m('Pág. → checkout',pc(x.pag),okp(x.pag,PAD.pag))+m('Checkout → compra',pc(x.chk),okp(x.chk,PAD.chk))+m('Compras',N(t.compras))+m('CPA',x.cpa!=null?R(x.cpa):'—',cpaCl))}</div></div>`}
+   <div class="met">${m('Investido c/ imposto',R(t.gasto))}${m('CPM',x.cpm!=null?R2(x.cpm):'—')}${t.video?m('Gancho 3s',pc(x.hook),okp(x.hook,PAD.hook),MT.hook):''}${m('CTR',pc(x.ctr),okp(x.ctr,PAD.ctr),MT.ctr)}${m('CPC',x.cpc!=null?R2(x.cpc):'—')}${c.f==='distribuicao'?m('Seguidores (campanha de perfil)','ver no Gerenciador'):m('Clique → visita',pc(x.connect),okp(x.connect,PAD.connect),MT.connect)+(lead?m('Leads',N(t.leads))+m('CPL',x.cpl!=null?R2(x.cpl):'—'):m('Pág. → checkout',pc(x.pag),okp(x.pag,PAD.pag),MT.pag)+m('Checkout → compra',pc(x.chk),okp(x.chk,PAD.chk),MT.chk)+m('Compras',N(t.compras))+m('CPA',x.cpa!=null?R(x.cpa):'—',cpaCl,'meta ≤ '+R(D.config.cpa_meta)))}</div></div>`}
 function vCampanhas(){if(!A)return`<section><p class="sub">Carregando as campanhas…</p></section>`;const[ini,fim]=faixa(periodo);
   const cs=somaAds(()=>true,ini,fim,(l,c)=>c.id||l.camp);cs.forEach(t=>t.ativo=t.c.status==='ACTIVE');
   const at=cs.filter(t=>t.ativo).sort((a,b)=>b.gasto-a.gasto),pa=cs.filter(t=>!t.ativo).sort((a,b)=>b.gasto-a.gasto);
