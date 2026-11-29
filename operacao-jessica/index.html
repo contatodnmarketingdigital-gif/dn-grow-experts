@@ -290,33 +290,42 @@ function vDias(){const fim=D.hoje,ini=D.hoje.slice(0,8)+'01',rows=[];
 
 function vOrganico(){const o=D.organico||{posts:[],grupos:{},serie:{}};
   const ps=o.posts.filter(p=>p.palavra&&!p.anuncio).sort((a,b)=>b.data.localeCompare(a.data));
-  const nov=ps.filter(p=>p.data>=D.hoje.slice(0,8)+'01'),ped=nov.reduce((s,p)=>s+p.pedidos_est,0);
+  const nov=ps.filter(p=>p.data>=D.hoje.slice(0,8)+'01'),comPed=nov.filter(p=>p.pedidos_est!=null),ped=comPed.reduce((s,p)=>s+p.pedidos_est,0);
+  const sem=o.posts.filter(p=>p.data>=addD(D.hoje,-6)&&!p.anuncio).sort((a,b)=>b.data.localeCompare(a.data));
   const s=o.serie||{},meses=Object.keys(s.alcance_organico||{}),porDia=meses.map(m=>[m,s.alcance_organico[m]/(s.dias[m]||1)]);
   const ult=porDia[porDia.length-1]||['',0],pri=porDia[0]||['',1],queda=pri[1]?(ult[1]/pri[1]-1):0;
   const nomeMes=m=>['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+m.slice(5)-1]+'/'+m.slice(2,4);
   const amax=Math.max(1,...porDia.map(x=>x[1]));
   const serie=`<div class="cascata" style="grid-template-columns:repeat(${porDia.length||1},1fr);height:190px">${porDia.map(([m,v])=>`<div class="cas"><div class="v" style="font-size:10.5px">${Math.round(v/1000)} mil</div><div class="col" style="height:${Math.max(3,v/amax*130)}px;background:${m===ult[0]?'var(--bad)':'var(--bar2)'}"></div><div class="l">${nomeMes(m)}</div></div>`).join('')}</div>`;
   // funil orgânico do R$ 9,90
-  const etapas=[['Post com palavra-chave',nov.length+' posts'],['Pedidos nos comentários',N(ped)],['Direct no ManyChat',null],['Checkout R$ 9,90',null],['Compra R$ 9,90',null],['Order bump +4 dias',null],['SSD anual R$ 397',null]];
+  const etapas=[['Post com palavra-chave',nov.length+' posts'],['Pedidos nos comentários',N(ped)+' (até '+br(o.lido)+')'],['Direct no ManyChat',null],['Checkout R$ 9,90',null],['Compra R$ 9,90',null],['Order bump +4 dias',null],['SSD anual R$ 397',null]];
   const fun=`<div class="ff">${etapas.map(([n,v],i)=>`${i?`<div class="seta nd">↓</div>`:''}<div class="et" style="width:${92-i*8}%;background:${v==null?'var(--line)':'var(--bar)'};color:${v==null?'var(--muted)':'#fff'}"><span>${n}</span><b>${v==null?'a conectar':v}</b></div>`).join('')}</div>`;
   // palavras
-  const pal={};ps.forEach(p=>{const t=pal[p.palavra]=pal[p.palavra]||{n:0,ped:0,alc:0};t.n++;t.ped+=p.pedidos_est;t.alc+=p.alcance||0});
+  const pal={};ps.forEach(p=>{const t=pal[p.palavra]=pal[p.palavra]||{n:0,ped:0,alc:0};if(p.pedidos_est!=null){t.n++;t.ped+=p.pedidos_est}t.alc+=p.alcance||0});
   const pmax=Math.max(1,...Object.values(pal).map(t=>t.ped/t.n));
   const gnome={viral_cta:'Treino viral com palavra-chave',black_treino:'Treino na Black',black_anuncio:'Post de venda da Black',pos_black_cta:'Palavra-chave depois da Black',sem_cta:'Sem palavra-chave'};
   const gs=Object.entries(o.grupos||{}),gmax=Math.max(1,...gs.map(([,g])=>g.pedidos_por_post));
-  return`<div class="aviso">Orgânico lido em <b>${br(o.lido)}</b> (Business Suite e comentários no instagram.com). A próxima leitura precisa do Chrome conectado. O funil de R$ 9,90 ainda não tem dado de ManyChat nem de vendas.</div>
+  const ig=p=>p.code?`https://www.instagram.com/p/${p.code}/`:'https://www.instagram.com/jessicacristiannii/';
+  const smax=Math.max(1,...sem.map(p=>p.alcance||0));
+  const semana=sem.length?`<section><h2>Últimos 7 dias · posts e palavras-chave</h2><p class="sub">${sem.length} posts de ${br(addD(D.hoje,-6))} a ${br(o.lido_bs||o.lido)} · ${sem.filter(p=>p.palavra).length} com palavra-chave · números do Business Suite</p>
+   <div class="funis">${sem.map(p=>`<div class="fcard" style="gap:8px"><header><h3 style="font-size:14px">${br(p.data)} · ${p.tipo||'Post'}</h3>${p.palavra?`<span class="selo ok">Comenta ${p.palavra}</span>`:'<span class="selo bad">sem palavra-chave</span>'}</header>
+    <div style="font-size:13.5px">${p.leg}</div>
+    <div class="trilho" style="height:10px"><i style="width:${(p.alcance||0)/smax*100}%;background:var(--bar)"></i></div>
+    <div class="mini" style="grid-template-columns:repeat(4,1fr)"><div><span>Alcance</span><b>${N(Math.round(p.alcance||0))}</b></div><div><span>Comentários</span><b>${N(Math.round(p.coment_total||0))}</b></div><div><span>Salvos</span><b>${N(Math.round(p.salv||0))}</b></div><div><span>Seguidores</span><b>${N(Math.round(p.seguidores||0))}</b></div></div></div>`).join('')}</div>
+   <p class="nota">Todos os posts com palavra-chave desta semana usam SSD ("Comenta SSD que eu vou te chamar no Direct"). Os pedidos nos comentários só foram contados até ${br(o.lido)}: esta semana mostra o total de comentários.</p></section>`:'';
+  return`<div class="aviso">Posts lidos no Business Suite até <b>${br(o.lido_bs||o.lido)}</b>. Pedidos nos comentários contados até ${br(o.lido)} (precisa do instagram.com logado). O funil de R$ 9,90 ainda não tem dado de ManyChat nem de vendas.</div>${semana}
   <section><h2>Orgânico · Instagram @jessicacristiannii</h2><p class="sub">Posts com palavra-chave em novembro e alcance orgânico do ano</p>
   <div class="big4"><div class="big ${queda<-0.3?'bad':'ok'}"><span>Alcance orgânico/dia</span><b>${Math.round(ult[1]/1000)} mil</b><small>${(queda*100).toFixed(0)}% contra ${pri[0]?nomeMes(pri[0]):''}</small></div>
-  <div class="big"><span>Posts com palavra-chave</span><b>${N(nov.length)}</b><small>em novembro, até ${br(o.lido)}</small></div>
-  <div class="big"><span>Pedidos nos comentários</span><b>${N(ped)}</b><small>estimativa pelos comentários lidos</small></div>
-  <div class="big ${nov.length&&ped/nov.length>=20?'ok':'bad'}"><span>Pedidos por post</span><b>${nov.length?Math.round(ped/nov.length):0}</b><small>bom acima de 20</small></div></div></section>
+  <div class="big"><span>Posts com palavra-chave</span><b>${N(nov.length)}</b><small>em novembro, até ${br(o.lido_bs||o.lido)}</small></div>
+  <div class="big"><span>Pedidos nos comentários</span><b>${N(ped)}</b><small>em ${comPed.length} posts com comentários lidos (até ${br(o.lido)})</small></div>
+  <div class="big ${comPed.length&&ped/comPed.length>=20?'ok':'bad'}"><span>Pedidos por post</span><b>${comPed.length?Math.round(ped/comPed.length):0}</b><small>bom acima de 20</small></div></div></section>
   <section><h2>Funil orgânico do desafio R$ 9,90</h2><p class="sub">Cinza = etapa sem dado ainda. Para fechar: ManyChat (quem recebeu o link) e as vendas do produto de R$ 9,90 na Greenn.</p>${fun}</section>
   <section><h2>Que tipo de post gera pedido</h2><p class="sub">Pedidos por post (comentários com SSD, EU QUERO, BLACK, valor ou link)</p><div class="pg">
    ${gs.map(([k,g])=>`<div class="pgl" style="grid-template-columns:190px 1fr 50px"><span>${gnome[k]||k}</span><div class="t"><i style="width:${g.pedidos_por_post/gmax*100}%;background:${g.pedidos_por_post>=20?'var(--ok)':'var(--bad)'}"></i></div><b>${g.pedidos_por_post}</b></div>`).join('')}</div>
    <p class="sub" style="margin-top:12px">Por palavra-chave:</p><div class="pg">
-   ${Object.entries(pal).map(([w,t])=>`<div class="pgl" style="grid-template-columns:190px 1fr 50px"><span><b style="font-family:var(--mono);text-align:left">${w}</b> · ${t.n} posts</span><div class="t"><i style="width:${t.ped/t.n/pmax*100}%;background:var(--bar)"></i></div><b>${Math.round(t.ped/t.n)}</b></div>`).join('')}</div></section>
+   ${Object.entries(pal).filter(([,t])=>t.n).map(([w,t])=>`<div class="pgl" style="grid-template-columns:190px 1fr 50px"><span><b style="font-family:var(--mono);text-align:left">${w}</b> · ${t.n} posts</span><div class="t"><i style="width:${t.ped/t.n/pmax*100}%;background:var(--bar)"></i></div><b>${Math.round(t.ped/t.n)}</b></div>`).join('')}</div></section>
   <section><h2>Posts com palavra-chave</h2><p class="sub">Clique para abrir o post e conferir</p><div class="scroll"><table><tr><th>Post</th><th>Palavra</th><th>Alcance</th><th>Comentários</th><th>Pedidos</th><th>% pedido</th></tr>
-   ${ps.map(p=>`<tr><td>${luz(p.pedidos_est>=20?'ok':p.pedidos_est>=5?'warn':'bad')}<a href="https://www.instagram.com/p/${p.code}/" target="_blank" rel="noopener" style="color:var(--fg)">${br(p.data)} · ${p.leg}</a></td><td><span class="selo nd">${p.palavra}</span></td><td>${N(Math.round(p.alcance||0))}</td><td>${N(Math.round(p.coment_total||0))}</td><td>${N(p.pedidos_est)}</td><td>${Math.round(p.pct||0)}%</td></tr>`).join('')}</table></div></section>
+   ${ps.map(p=>`<tr><td>${luz(p.pedidos_est==null?'nd':p.pedidos_est>=20?'ok':p.pedidos_est>=5?'warn':'bad')}<a href="${ig(p)}" target="_blank" rel="noopener" style="color:var(--fg)">${br(p.data)} · ${p.leg}</a></td><td><span class="selo nd">${p.palavra}</span></td><td>${N(Math.round(p.alcance||0))}</td><td>${N(Math.round(p.coment_total||0))}</td><td>${p.pedidos_est==null?'—':N(p.pedidos_est)}</td><td>${p.pct==null?'—':Math.round(p.pct)+'%'}</td></tr>`).join('')}</table></div></section>
   <section><h2>Alcance orgânico por dia, mês a mês</h2><p class="sub">Média diária do alcance orgânico (Business Suite)</p>${serie}</section>`}
 
 const views={geral:vGeral,pagina:vPagina,quiz:vQuiz,organico:vOrganico,black:vBlack,dias:vDias};
