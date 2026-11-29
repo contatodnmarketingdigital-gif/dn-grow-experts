@@ -115,6 +115,38 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
 .aviso{background:var(--warn-soft);border-radius:10px;padding:10px 14px;font-size:13px}
 .chart svg{width:100%;height:auto;display:block}
 .linha{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+
+/* criativos e campanhas */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 12.5px var(--body);padding:6px 12px;border-radius:99px;cursor:pointer}
+.chips button.on{background:var(--fg);color:var(--card);border-color:var(--fg)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cr{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0;background:var(--card)}
+.cr.top{border:2px solid var(--ok)}.cr.pior{border:2px solid var(--bad)}
+.cr .fig{position:relative;display:block;aspect-ratio:4/5;background:var(--soft);overflow:hidden}
+.cr .fig img{width:100%;height:100%;object-fit:cover;display:block}
+.cr .fig .tag{position:absolute;top:8px;left:8px}
+.cr .fig .play{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;font:700 12px var(--body);padding:5px 9px;border-radius:99px}
+.cr .cb{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.cr .cn{font:700 13px/1.3 var(--display)}
+.cr .cs{font-size:11.5px;color:var(--muted)}
+.cr .mm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.cr .mm div{background:var(--soft);border-radius:8px;padding:5px 7px}
+.cr .mm span{display:block;font-size:10.5px;color:var(--muted)}
+.cr .mm b{font:800 13.5px var(--display);font-variant-numeric:tabular-nums}
+.cr .mm b.ok{color:var(--ok)}.cr .mm b.bad{color:var(--bad)}
+.cr a.ver{font-weight:700;font-size:13px;color:var(--accent);text-decoration:none}
+.padrao{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.padrao div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.padrao span{display:block;font-size:11.5px;color:var(--muted)}.padrao b{font:800 15px var(--display)}
+.camp{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.camp h3{font:700 14px/1.3 var(--display);margin:0}
+.camp .met{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
+.camp .met div{border-radius:8px;padding:6px 8px;background:var(--soft)}
+.camp .met div.ok{background:var(--ok-soft)}.camp .met div.bad{background:var(--bad-soft)}
+.camp .met span{display:block;font-size:10.5px;color:var(--muted)}.camp .met b{font:800 14px var(--display);font-variant-numeric:tabular-nums}
+.camp .met div.ok b{color:var(--ok)}.camp .met div.bad b{color:var(--bad)}
+.lista{display:flex;flex-direction:column;gap:10px}
 @media (max-width:760px){.big4{grid-template-columns:1fr 1fr}.metas,.vs,.veredito{grid-template-columns:1fr}.cascata{height:200px}}
 </style>
 </head><body>
@@ -125,6 +157,8 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
     <a href="#geral" data-v="geral">Visão geral</a>
     <a href="#pagina" data-v="pagina">Página de vendas</a>
     <a href="#quiz" data-v="quiz">Quiz</a>
+    <a href="#campanhas" data-v="campanhas">Campanhas</a>
+    <a href="#criativos" data-v="criativos">Criativos</a>
     <a href="#organico" data-v="organico">Orgânico</a>
     <a href="#black" data-v="black">Black</a>
     <a href="#dias" data-v="dias">Dia a dia</a>
@@ -145,10 +179,11 @@ try{const p=localStorage.getItem('jess-periodo');if(p)periodo=p}catch(e){}
 const nomeP={hoje:'Hoje','7d':'Últimos 7 dias',mes:'Mês'};
 function faixa(p){const h=D.hoje;if(p==='hoje')return[h,h];if(p==='7d')return[addD(h,-6),h];return[h.slice(0,8)+'01',h]}
 /* o investimento de outubro (captação da Black, 22 a 31/10) conta em 01/11, para fechar o ciclo da Black dentro de novembro */
+const IMP=1.1383; /* imposto do Meta por dentro (ISS 2,9% + PIS 1,65% + COFINS 7,6%), tirado das notas fiscais do Meta em 04/11/2026 */
 const dMeta=x=>x.d<'2026-11-01'?'2026-11-01':x.d;
 function meta(f,ini,fim,cru){const t={gasto:0,imp:0,cliques:0,lpv:0,vc:0,ic:0,compras:0,valor:0,leads:0};
   D.meta.filter(x=>{const d=cru?x.d:dMeta(x);return d>=ini&&d<=fim})
-   .filter(x=>(!f||(Array.isArray(f)?f.includes(x.f):x.f===f))).forEach(x=>{for(const k in t)t[k]+=x[k]});return t}
+   .filter(x=>(!f||(Array.isArray(f)?f.includes(x.f):x.f===f))).forEach(x=>{for(const k in t)t[k]+=x[k]});t.gasto_g=t.gasto;t.gasto=t.gasto*IMP;return t}
 function greenn(f,ini,fim){const t={pagas:0,bruto:0,liquido_dn:0,aguardando:0,v_aguardando:0,estornos:0,v_estorno:0};
   D.greenn.filter(x=>x.d>=ini&&x.d<=fim&&(!f||x.f===f)).forEach(x=>{for(const k in t)t[k]+=x[k]});
   const c=D.config;t.liquido=t.liquido_dn/c.parte_dn;t.taxa=t.bruto-t.liquido;t.imposto=t.bruto*c.imposto;t.liq_imp=t.liquido-t.imposto;return t}
@@ -161,7 +196,7 @@ function stCPA(c){if(c==null||!isFinite(c))return'nd';return c<=D.config.cpa_met
 const selTxt={ok:'dentro da meta',warn:'atenção',bad:'fora da meta',nd:'sem venda'};
 const selo=s=>`<span class="selo ${s}">${selTxt[s]}</span>`;
 function cascataHTML(g,gasto){const lucro=g.liq_imp-gasto;
-  const cas=[['Bruto',g.bruto,'var(--accent)'],['Taxa Greenn',-g.taxa,'var(--bar2)'],['Imposto 6%',-g.imposto,'var(--bar2)'],['Anúncio',-gasto,'var(--bar2)'],['Lucro',lucro,lucro>=0?'var(--ok)':'var(--bad)']];
+  const cas=[['Bruto',g.bruto,'var(--accent)'],['Taxa Greenn',-g.taxa,'var(--bar2)'],['Imposto 6%',-g.imposto,'var(--bar2)'],['Anúncio + imposto Meta',-gasto,'var(--bar2)'],['Lucro',lucro,lucro>=0?'var(--ok)':'var(--bad)']];
   const cmax=Math.max(1,g.bruto,Math.abs(lucro));
   return`<div class="cascata">${cas.map(([l,v,cor])=>`<div class="cas"><div class="v">${R(v)}</div><div class="col" style="height:${Math.max(3,Math.abs(v)/cmax*170)}px;background:${cor}"></div><div class="l">${l}</div></div>`).join('')}</div>`}
 const luz=s=>`<span class="luz ${s}"></span>`;
@@ -178,12 +213,12 @@ function funilDesenho(st){const max=st[0][1]||1;let pior=null,h='';
 function textoGargalo(p,fun){if(!p)return`<div class="gargalo ok"><b>Sem gargalo claro</b> com o volume atual: todas as passagens estão na régua ou com pouco dado.</div>`;
   return`<div class="gargalo"><b>Gargalo: ${p.n.toLowerCase()}.</b> ${(p.r*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}% passam; o bom é acima de ${Math.round(p.regra*100)}%.</div>`}
 
-function funilPagina(m){return funilDesenho([['Cliques',m.cliques],['Visitas na página',m.lpv,0.7],['Checkout',m.ic,0.1],['Compras (pixel)',m.compras,0.2]])}
+function funilPagina(m){return funilDesenho([['Cliques',m.cliques],['Visitas na página',m.lpv,0.7],['Checkout',m.ic,0.2],['Compras (pixel)',m.compras,0.2]])}
 function funilQuiz(q,m){return funilDesenho([['Abriram o quiz',q.visitas],['Começaram',q.inicio,0.5],['Resultado',q.resultado,0.8],['Oferta',q.oferta,0.6],['Checkout',q.checkout,0.25],['Compras (pixel)',m.compras,0.2]])}
 
 function cardFunil(nome,m,f,extra){const cpa=m.compras?m.gasto/m.compras:null,s=stCPA(cpa);
   return`<div class="fcard"><header><h3>${luz(s)}${nome}</h3>${selo(s)}</header>
-   <div class="mini"><div><span>Investido</span><b>${R(m.gasto)}</b></div><div><span>Compras pixel</span><b>${N(m.compras)}</b></div><div><span>CPA pixel</span><b>${cpa?R(cpa):'—'}</b></div></div>
+   <div class="mini"><div><span>Investido c/ imposto</span><b>${R(m.gasto)}</b></div><div><span>Compras pixel</span><b>${N(m.compras)}</b></div><div><span>CPA pixel</span><b>${cpa?R(cpa):'—'}</b></div></div>
    ${f.html}${textoGargalo(f.pior)}${extra||''}</div>`}
 
 function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-new Date(ini))/864e5)+1,c=D.config;
@@ -209,7 +244,7 @@ function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-n
   return`${!ok?`<div class="aviso">⚠️ Vendas da Greenn lidas até <b>${br(D.greenn_ate)}</b>. Depois disso o número de vendas fica abaixo do real até a próxima leitura. O pixel marcou ${N(pix)} compra(s) no período.</div>`:''}
   <section><h2>${nomeP[periodo]} · ${br(ini)}${ini!==fim?' a '+br(fim):''}</h2><p class="sub">Vendas reais pela Greenn · investimento pelo Meta Ads${periodo==='mes'?' (com a captação da Black de outubro)':''}</p>
   <div class="big4">
-   <div class="big"><span>Investido</span><b>${R(m.gasto)}</b><small>todas as campanhas</small></div>
+   <div class="big"><span>Investido com imposto</span><b>${R(m.gasto)}</b><small>Gerenciador ${R(m.gasto_g)} + 13,83% do Meta</small></div>
    <div class="big ${sv}"><span>Vendas</span><b>${N(g.pagas)}</b><small>${vdia.toLocaleString('pt-BR',{maximumFractionDigits:1})} por dia · pixel ${N(pix)}</small></div>
    <div class="big ${stCPA(cpa)}"><span>CPA real</span><b>${cpa!=null?R(cpa):'—'}</b><small>meta até ${R(c.cpa_meta)}</small></div>
    <div class="big ${lucro>=0?'ok':'bad'}"><span>Lucro</span><b>${R(lucro)}</b><small>depois de taxa, imposto e anúncio</small></div>
@@ -230,14 +265,14 @@ function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-n
    <div class="pgl"><span>Pixel</span><div class="t"><i style="width:${pix/pmax*100}%;background:var(--bar2)"></i></div><b>${N(pix)}</b></div></div></section>
   ${D.alertas.length?`<section><h2>${luz('bad')}Alertas das contas</h2><ul>${D.alertas.map(a=>`<li>${a}</li>`).join('')}</ul></section>`:''}`}
 
-function tabelaCamp(f,ini,fim){const g={};D.meta.filter(x=>x.f===f&&x.d>=ini&&x.d<=fim).forEach(x=>{const t=g[x.c]=g[x.c]||{gasto:0,cliques:0,lpv:0,ic:0,compras:0};for(const k in t)t[k]+=x[k]});
+function tabelaCamp(f,ini,fim){const g={};D.meta.filter(x=>x.f===f&&x.d>=ini&&x.d<=fim).forEach(x=>{const t=g[x.c]=g[x.c]||{gasto:0,cliques:0,lpv:0,ic:0,compras:0};for(const k in t)t[k]+=x[k]*(k==='gasto'?IMP:1)});
   const rows=Object.entries(g).filter(([,t])=>t.gasto>0).sort((a,b)=>b[1].gasto-a[1].gasto);
   return`<div class="scroll"><table><tr><th>Campanha</th><th>Investido</th><th>Cliques</th><th>Visitas</th><th>Checkout</th><th>Compras</th><th>CPA</th></tr>
   ${rows.map(([c,t])=>{const cpa=t.compras?t.gasto/t.compras:null;return`<tr><td>${luz(stCPA(cpa))}${c.replace(/\[(VENDAS|COMPRA)\]\s*/g,'')}</td><td>${R(t.gasto)}</td><td>${N(t.cliques)}</td><td>${N(t.lpv)}</td><td>${N(t.ic)}</td><td>${N(t.compras)}</td><td>${cpa?R2(cpa):'—'}</td></tr>`}).join('')}</table></div>`}
 
 function vPagina(){const[ini,fim]=faixa(periodo),m=meta('pagina',ini,fim),f=funilPagina(m),cpa=m.compras?m.gasto/m.compras:null;
   return`<section><h2>Página de vendas · anual R$ 397 · ${nomeP[periodo]}</h2><p class="sub">Anúncio → página → checkout da Greenn</p>
-  <div class="big4"><div class="big"><span>Investido</span><b>${R(m.gasto)}</b></div><div class="big"><span>Custo por clique</span><b>${m.cliques?R2(m.gasto/m.cliques):'—'}</b></div>
+  <div class="big4"><div class="big"><span>Investido c/ imposto</span><b>${R(m.gasto)}</b></div><div class="big"><span>Custo por clique</span><b>${m.cliques?R2(m.gasto/m.cliques):'—'}</b></div>
   <div class="big"><span>Custo por checkout</span><b>${m.ic?R(m.gasto/m.ic):'—'}</b></div><div class="big ${stCPA(cpa)}"><span>CPA pixel</span><b>${cpa?R(cpa):'—'}</b><small>meta até ${R(D.config.cpa_meta)}</small></div></div></section>
   <section><h2>Onde a pessoa para</h2><p class="sub">Verde = passou na régua · vermelho = abaixo · cinza = pouco dado</p>${f.html}<div style="margin-top:14px">${textoGargalo(f.pior)}</div></section>
   <section><h2>Campanhas</h2><p class="sub">A bolinha mostra o CPA contra a meta</p>${tabelaCamp('pagina',ini,fim)}</section>`}
@@ -245,7 +280,7 @@ function vPagina(){const[ini,fim]=faixa(periodo),m=meta('pagina',ini,fim),f=funi
 function vQuiz(){const[ini,fim]=faixa(periodo),m=meta('quiz',ini,fim),qq=quizSum(ini,fim),q=qq.t,f=funilQuiz(q,m),cpa=m.compras?m.gasto/m.compras:null;
   const vers=Object.values(qq.v),vmax=Math.max(1,...vers.map(v=>v.visitas));
   return`<section><h2>Quiz · anual R$ 397 · ${nomeP[periodo]}</h2><p class="sub">Anúncio → quiz → VSL → oferta → checkout · no ar desde 27/11</p>
-  <div class="big4"><div class="big"><span>Investido</span><b>${R(m.gasto)}</b></div><div class="big"><span>Custo por visita</span><b>${q.visitas?R2(m.gasto/q.visitas):'—'}</b></div>
+  <div class="big4"><div class="big"><span>Investido c/ imposto</span><b>${R(m.gasto)}</b></div><div class="big"><span>Custo por visita</span><b>${q.visitas?R2(m.gasto/q.visitas):'—'}</b></div>
   <div class="big"><span>Custo por checkout</span><b>${q.checkout?R(m.gasto/q.checkout):'—'}</b></div><div class="big ${stCPA(cpa)}"><span>CPA pixel</span><b>${cpa?R(cpa):'—'}</b><small>${N(m.compras)} compra(s)</small></div></div></section>
   <section><h2>Onde a pessoa para</h2><p class="sub">Só visitas de anúncio (robôs de revisão e testes fora)</p>${f.html}<div style="margin-top:14px">${textoGargalo(f.pior)}</div></section>
   <section><h2>Chat × Etapas</h2><p class="sub">Quantos começam e quantos chegam ao checkout em cada versão</p><div class="pg">
@@ -259,7 +294,7 @@ function vBlack(){const ini='2026-10-01',fim=D.hoje,m=meta('black',ini,fim),g=gr
   const lucro=g.liq_imp-m.gasto,cpa=g.pagas?m.gasto/g.pagas:null,cap=meta('black','2026-10-01','2026-11-03');
   const roas=m.gasto?g.bruto/m.gasto:0;
   return`<section><h2>Black SSD · fechamento</h2><p class="sub">Anúncios de ${br(dias[0])} a ${br(dias[dias.length-1])} · carrinho em 04 e 05/11 · vendas da oferta Black até ${br(D.greenn_ate)}</p>
-  <div class="big4"><div class="big"><span>Investido</span><b>${R(m.gasto)}</b><small>${N(m.leads)} leads · CPL ${cap.leads?R2(cap.gasto/cap.leads):'—'}</small></div>
+  <div class="big4"><div class="big"><span>Investido c/ imposto</span><b>${R(m.gasto)}</b><small>${N(m.leads)} leads · CPL ${cap.leads?R2(cap.gasto/cap.leads):'—'}</small></div>
   <div class="big ok"><span>Vendas</span><b>${N(g.pagas)}</b><small>pixel marcou ${N(m.compras)}</small></div>
   <div class="big ${stCPA(cpa)}"><span>CPA real</span><b>${cpa?R(cpa):'—'}</b><small>ROAS ${roas.toLocaleString('pt-BR',{maximumFractionDigits:1})}</small></div>
   <div class="big ${lucro>=0?'ok':'bad'}"><span>Lucro</span><b>${R(lucro)}</b><small>bruto ${R(g.bruto)}</small></div></div>
@@ -328,15 +363,66 @@ function vOrganico(){const o=D.organico||{posts:[],grupos:{},serie:{}};
    ${ps.map(p=>`<tr><td>${luz(p.pedidos_est==null?'nd':p.pedidos_est>=20?'ok':p.pedidos_est>=5?'warn':'bad')}<a href="${ig(p)}" target="_blank" rel="noopener" style="color:var(--fg)">${br(p.data)} · ${p.leg}</a></td><td><span class="selo nd">${p.palavra}</span></td><td>${N(Math.round(p.alcance||0))}</td><td>${N(Math.round(p.coment_total||0))}</td><td>${p.pedidos_est==null?'—':N(p.pedidos_est)}</td><td>${p.pct==null?'—':Math.round(p.pct)+'%'}</td></tr>`).join('')}</table></div></section>
   <section><h2>Alcance orgânico por dia, mês a mês</h2><p class="sub">Média diária do alcance orgânico (Business Suite)</p>${serie}</section>`}
 
-const views={geral:vGeral,pagina:vPagina,quiz:vQuiz,organico:vOrganico,black:vBlack,dias:vDias};
+/* ---------- anúncios: criativos e campanhas ---------- */
+let A=null,filtroCr='venda';
+const PAD={ctr:0.01,connect:0.7,pag:0.2,chk:0.2,hook:0.25};
+function somaAds(filtro,ini,fim,chave){const camp=Object.fromEntries(A.camps.map(c=>[c.id,c])),ad=Object.fromEntries(A.ads.map(a=>[a.id,a])),g={};
+  A.linhas.forEach(l=>{const d=l.d<'2026-11-01'&&periodo==='mes'?'2026-11-01':l.d;if(d<ini||d>fim)return;const c=camp[l.camp]||{},a=ad[l.ad]||{};if(!filtro(c,a))return;
+    const k=chave(l,c,a),t=g[k]=g[k]||{k,gasto:0,imp:0,cliques:0,v3:0,lpv:0,ic:0,compras:0,leads:0,ativo:false,video:false,link:null,img:null,camps:new Set(),nome:'',c,f:c.f};
+    t.gasto+=l.gasto*IMP;t.imp+=l.imp;t.cliques+=l.cliques;t.v3+=l.v3;t.lpv+=l.lpv;t.ic+=l.ic;t.compras+=l.compras;t.leads+=l.leads;
+    t.ativo=t.ativo||(a.status==='ACTIVE'&&c.status==='ACTIVE');t.video=t.video||a.video;t.link=t.link||a.link;t.img=t.img||a.img;t.camps.add(c.nome);t.nome=t.nome||a.nome||''});
+  return Object.values(g).filter(t=>t.gasto>0)}
+function taxas(t){return{ctr:t.imp?t.cliques/t.imp:null,connect:t.cliques?t.lpv/t.cliques:null,pag:t.lpv?t.ic/t.lpv:null,chk:t.ic?t.compras/t.ic:null,hook:t.video&&t.imp?t.v3/t.imp:null,
+  cpa:t.compras?t.gasto/t.compras:null,cpl:t.leads?t.gasto/t.leads:null,cpc:t.cliques?t.gasto/t.cliques:null,cpm:t.imp?t.gasto/t.imp*1000:null,custoChk:t.ic?t.gasto/t.ic:null}}
+const pc=v=>v==null?'—':(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const okp=(v,r)=>v==null?'':v>=r?'ok':'bad';
+const filtrosCr={venda:['Venda (página + quiz)',c=>c.f==='pagina'||c.f==='quiz'],pagina:['Página de vendas',c=>c.f==='pagina'],quiz:['Quiz',c=>c.f==='quiz'],black:['Black (lead)',c=>c.f==='black'],distribuicao:['Seguidores',c=>c.f==='distribuicao']};
+function cardCr(t,marca){const x=taxas(t),lead=t.f==='black'&&!t.compras,img=A.imgs[t.img];
+  const custo=lead?['CPL',x.cpl,null]:['CPA',x.cpa,stCPA(x.cpa)];
+  return`<div class="cr ${marca||''}"><a class="fig" href="${t.link||'#'}" target="_blank" rel="noopener" title="Ver o anúncio">${img?`<img src="${img}" alt="${String(t.k).replace(/"/g,'')}" loading="lazy">`:''}
+   <span class="tag">${t.ativo?'<span class="selo ok">ativo</span>':'<span class="selo nd">pausado</span>'}</span>${t.video?'<span class="play">▶ vídeo</span>':''}</a>
+   <div class="cb"><div class="cn">${t.k}</div><div class="cs">${[...t.camps].length} campanha(s) · ${R(t.gasto)} investidos</div>
+   <div class="mm"><div><span>${custo[0]}</span><b class="${custo[2]||''}">${custo[1]!=null?R(custo[1]):'—'}</b></div><div><span>${lead?'Leads':'Compras'}</span><b>${N(lead?t.leads:t.compras)}</b></div><div><span>Custo/checkout</span><b>${x.custoChk!=null?R(x.custoChk):'—'}</b></div>
+    <div><span>CTR</span><b class="${okp(x.ctr,PAD.ctr)}">${pc(x.ctr)}</b></div><div><span>${t.video?'Gancho 3s':'CPC'}</span><b class="${t.video?okp(x.hook,PAD.hook):''}">${t.video?pc(x.hook):(x.cpc!=null?R2(x.cpc):'—')}</b></div><div><span>Pág.→checkout</span><b class="${okp(x.pag,PAD.pag)}">${pc(x.pag)}</b></div></div>
+   ${t.link?`<a class="ver" href="${t.link}" target="_blank" rel="noopener">▶ Ver o anúncio</a>`:''}</div></div>`}
+function vCriativos(){if(!A)return`<section><p class="sub">Carregando os criativos…</p></section>`;const[ini,fim]=faixa(periodo),[nomeF,fn]=filtrosCr[filtroCr];
+  const adImg=Object.fromEntries(A.ads.map(a=>[a.id,a.img]));
+  const cs=somaAds((c,a)=>fn(c),ini,fim,(l)=>adImg[l.ad]||l.ad);
+  const lead=filtroCr==='black',val=t=>lead?(t.leads?t.gasto/t.leads:1e9):(t.compras?t.gasto/t.compras:(t.ic?1e5+t.gasto/t.ic:1e8+t.gasto));
+  const ord=[...cs].sort((a,b)=>val(a)-val(b)),top=ord.filter(t=>lead?t.leads:t.compras).slice(0,3);
+  const nota=t=>lead?t.gasto/(t.leads||0.5):(t.compras?t.gasto/t.compras:t.gasto*10);
+  const piores=cs.filter(t=>!top.includes(t)&&t.gasto>=30).sort((a,b)=>nota(b)-nota(a)).slice(0,3);
+  const tot=cs.reduce((s,t)=>s+t.gasto,0);
+  return`<section><h2>Criativos · ${nomeP[periodo]}</h2><p class="sub">Clique na imagem para ver o anúncio · custos com o imposto do Meta · ${cs.length} criativos · ${R(tot)}</p>
+  <div class="chips">${Object.entries(filtrosCr).map(([k,[n]])=>`<button data-fc="${k}" class="${k===filtroCr?'on':''}">${n}</button>`).join('')}</div>
+  <div class="padrao"><div><span>CTR do link</span><b>≥ 1%</b></div><div><span>Gancho 3s (vídeo)</span><b>≥ 25%</b></div><div><span>Página → checkout</span><b>≥ 20%</b></div><div><span>Checkout → compra</span><b>≥ 20%</b></div><div><span>CPA</span><b>≤ ${R(D.config.cpa_meta)}</b></div></div></section>
+  ${top.length?`<section><h2>${luz('ok')}Melhores criativos</h2><p class="sub">${lead?'Menor custo por lead':'Menor custo por venda (pixel)'}</p><div class="cgrid">${top.map(t=>cardCr(t,'top')).join('')}</div></section>`:''}
+  ${piores.length?`<section><h2>${luz('bad')}Piores criativos</h2><p class="sub">${lead?'Maior custo por lead':'Mais dinheiro gasto sem venda ou com o maior CPA'} · não repetir</p><div class="cgrid">${piores.map(t=>cardCr(t,'pior')).join('')}</div></section>`:''}
+  <section><h2>Todos os criativos</h2><p class="sub">Do melhor para o pior</p><div class="cgrid">${ord.map(t=>cardCr(t)).join('')||'<p class="sub">Sem gasto no período.</p>'}</div></section>`}
+function cardCamp(t){const x=taxas(t),c=t.c,lead=c.f==='black'&&!t.compras;
+  const m=(n,v,cl)=>`<div class="${cl||''}"><span>${n}</span><b>${v}</b></div>`;
+  const cpaCl=x.cpa!=null?(x.cpa<=D.config.cpa_meta?'ok':'bad'):(t.gasto>D.config.cpa_meta?'bad':'');
+  return`<div class="camp"><div class="linha"><h3>${luz(lead||c.f==='distribuicao'?'nd':(x.cpa!=null?stCPA(x.cpa):(t.gasto>D.config.cpa_meta?'bad':'nd')))}${c.nome.replace(/\[(VENDAS|COMPRA)\]\s*/g,'')}</h3>${c.status==='ACTIVE'?`<span class="selo ok">ativa${c.orc?' · '+R(c.orc)+'/dia':''}</span>`:'<span class="selo nd">pausada</span>'}</div>
+   <div class="met">${m('Investido c/ imposto',R(t.gasto))}${m('CPM',x.cpm!=null?R2(x.cpm):'—')}${m('CTR',pc(x.ctr),okp(x.ctr,PAD.ctr))}${m('CPC',x.cpc!=null?R2(x.cpc):'—')}${c.f==='distribuicao'?m('Seguidores (campanha de perfil)','ver no Gerenciador'):m('Clique → visita',pc(x.connect),okp(x.connect,PAD.connect))+(lead?m('Leads',N(t.leads))+m('CPL',x.cpl!=null?R2(x.cpl):'—'):m('Pág. → checkout',pc(x.pag),okp(x.pag,PAD.pag))+m('Checkout → compra',pc(x.chk),okp(x.chk,PAD.chk))+m('Compras',N(t.compras))+m('CPA',x.cpa!=null?R(x.cpa):'—',cpaCl))}</div></div>`}
+function vCampanhas(){if(!A)return`<section><p class="sub">Carregando as campanhas…</p></section>`;const[ini,fim]=faixa(periodo);
+  const cs=somaAds(()=>true,ini,fim,(l,c)=>c.id||l.camp);cs.forEach(t=>t.ativo=t.c.status==='ACTIVE');
+  const at=cs.filter(t=>t.ativo).sort((a,b)=>b.gasto-a.gasto),pa=cs.filter(t=>!t.ativo).sort((a,b)=>b.gasto-a.gasto);
+  const semGasto=A.camps.filter(c=>c.status==='ACTIVE'&&!cs.some(t=>t.c.id===c.id));
+  return`<section><h2>Padrão de uma campanha que dá resultado</h2><p class="sub">Verde = dentro do padrão · vermelho = fora · custos com o imposto do Meta (13,83%)</p>
+   <div class="padrao"><div><span>CTR do link</span><b>≥ 1%</b></div><div><span>Clique → visita na página</span><b>≥ 70%</b></div><div><span>Página → checkout</span><b>≥ 20%</b></div><div><span>Checkout → compra</span><b>≥ 20%</b></div><div><span>CPA</span><b>≤ ${R(D.config.cpa_meta)}</b></div><div><span>Gancho 3s (vídeo)</span><b>≥ 25%</b></div></div></section>
+  <section><h2>${luz('ok')}Campanhas ativas · ${at.length}</h2><p class="sub">${nomeP[periodo]} · ordenadas pelo investimento${semGasto.length?` · mais ${semGasto.length} ativa(s) sem gasto no período`:''}</p><div class="lista">${at.map(cardCamp).join('')||'<p class="sub">Nenhuma com gasto no período.</p>'}</div></section>
+  <section><h2>${luz('nd')}Campanhas pausadas · ${pa.length}</h2><p class="sub">${nomeP[periodo]} · com gasto no período</p><div class="lista">${pa.map(cardCamp).join('')||'<p class="sub">Nenhuma.</p>'}</div></section>`}
+
+const views={criativos:vCriativos,campanhas:vCampanhas,geral:vGeral,pagina:vPagina,quiz:vQuiz,organico:vOrganico,black:vBlack,dias:vDias};
 function render(){let v=(location.hash||'#geral').slice(1);if(!views[v])v='geral';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  const temP=['geral','pagina','quiz'].includes(v);
+  const temP=['geral','pagina','quiz','criativos','campanhas'].includes(v);
   document.getElementById('sel').innerHTML=temP?`<div class="periodos" role="tablist">${['hoje','7d','mes'].map(p=>`<button role="tab" aria-selected="${p===periodo}" class="${p===periodo?'on':''}" data-p="${p}">${nomeP[p]}</button>`).join('')}</div>`:'';
   document.getElementById('app').innerHTML=views[v]();
+  document.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{filtroCr=b.dataset.fc;render()});
   document.querySelectorAll('.periodos button').forEach(b=>b.onclick=()=>{periodo=b.dataset.p;try{localStorage.setItem('jess-periodo',periodo)}catch(e){};render()})}
 addEventListener('hashchange',render);
-fetch('dados.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;document.getElementById('upd').textContent='Atualizado em '+d.gerado+' · vendas Greenn até '+br(d.greenn_ate);render()})
+fetch('dados.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;document.getElementById('upd').textContent='Atualizado em '+d.gerado+' · vendas Greenn até '+br(d.greenn_ate);render();fetch('anuncios.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{A=a;render()}).catch(()=>{})})
  .catch(e=>{document.getElementById('app').innerHTML='<section><p>Não consegui carregar os dados ('+e.message+').</p></section>'});
 </script>
 
