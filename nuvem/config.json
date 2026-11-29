@@ -1,0 +1,200 @@
+{
+ "brainpro": {
+  "token_env": "META_ACCESS_TOKEN",
+  "contas": [
+   {
+    "id": "676657592989034",
+    "nome": "Cursos Alexandre"
+   },
+   {
+    "id": "9049259598527245",
+    "nome": "Conta 02-TEA"
+   },
+   {
+    "id": "948926690554751",
+    "nome": "Conta 05-Alexandre"
+   }
+  ],
+  "perfis": {
+   "grupo-estudo": {
+    "id": "grupo-estudo",
+    "nome_curto": "Grupo de Estudo",
+    "resultado": "lead",
+    "status": "ativo",
+    "ticket": 0,
+    "filtro_campanha": {
+     "algum": [
+      "GRUPO DE ESTUDO"
+     ],
+     "nenhum": []
+    },
+    "prioridade_filtro": 50
+   },
+   "pos-black": {
+    "id": "pos-black",
+    "nome_curto": "Pós · Black",
+    "resultado": "lead",
+    "status": "ativo",
+    "ticket": 4500,
+    "filtro_campanha": {
+     "todos": [
+      "BLACK"
+     ],
+     "nenhum": [
+      "VAGAL",
+      "TDCS"
+     ]
+    },
+    "prioridade_filtro": 10
+   },
+   "pos": {
+    "id": "pos",
+    "nome_curto": "Pós-graduação (venda direta)",
+    "resultado": "venda",
+    "status": "pausado desde set/26 (só a Black roda)",
+    "ticket": null,
+    "filtro_campanha": {
+     "algum": [
+      "PÓS-GRADUAÇÃO",
+      "POS-GRADUACAO"
+     ],
+     "nenhum": [
+      "BLACK",
+      "IMPUL"
+     ]
+    },
+    "prioridade_filtro": 50
+   },
+   "tdcs": {
+    "id": "tdcs",
+    "nome_curto": "tDCS",
+    "resultado": "lead",
+    "status": "pausado (todas as campanhas de tDCS pausadas em 15/10)",
+    "ticket": null,
+    "filtro_campanha": {
+     "algum": [
+      "TDCS"
+     ],
+     "nenhum": [
+      "IMPUL",
+      "STORIES"
+     ]
+    },
+    "prioridade_filtro": 50
+   },
+   "vagal": {
+    "id": "vagal",
+    "nome_curto": "Vagal",
+    "resultado": "venda",
+    "status": "ativo",
+    "ticket": 697,
+    "filtro_campanha": {
+     "algum": [
+      "VAGAL"
+     ],
+     "nenhum": [
+      "METEÓRICO",
+      "LEAD"
+     ]
+    },
+    "prioridade_filtro": 50
+   }
+  },
+  "imposto": 1.1383,
+  "receptor": "https://brainpro-vendas-voomp.netlify.app/api/voomp",
+  "receptor_chave_env": "VOOMP_KEY_BRAINPRO",
+  "coproducao_voomp": 2
+ },
+ "jessica": {
+  "token_env": "META_ACCESS_TOKEN_JESSICA",
+  "contas": [
+   {
+    "id": "8272834789473557",
+    "nome": "05 - Secar sem Disciplina"
+   },
+   {
+    "id": "1290507711934184",
+    "nome": "04 - Secar sem Disciplina"
+   },
+   {
+    "id": "832832578998695",
+    "nome": "03 - Low Ticket Desafio 21D"
+   },
+   {
+    "id": "1735276733963110",
+    "nome": "02 - Secar sem disciplina"
+   }
+  ],
+  "regras": [
+   [
+    "black-ssd",
+    "Black SSD · captação",
+    "lead",
+    [
+     "BLACK"
+    ]
+   ]
+  ]
+ },
+ "metrik": {
+  "token_env": "META_ACCESS_TOKEN_METRIK",
+  "contas": [
+   {
+    "id": "1263201598310290",
+    "nome": "Metrik"
+   },
+   {
+    "id": "2502271256930558",
+    "nome": "Metrik GHL"
+   }
+  ],
+  "regras": [
+   [
+    "topo",
+    "Topo · seguidores",
+    "perfil",
+    [
+     "SEGUIDORES",
+     "VISITA PERFIL",
+     "POST DO INSTAGRAM",
+     "ME SEGUE"
+    ]
+   ],
+   [
+    "social",
+    "Social Mídia IA",
+    "venda",
+    [
+     "SOCIAL MÍDIA",
+     "SOCIAL MIDIA",
+     "SMIA"
+    ]
+   ],
+   [
+    "rastreio",
+    "Rastreio Próprio",
+    "venda",
+    [
+     "RASTREIO",
+     "RP |"
+    ]
+   ],
+   [
+    "kommo",
+    "Kommo Academy",
+    "venda",
+    [
+     "KOMMO ACADEMY"
+    ]
+   ],
+   [
+    "comunidade",
+    "Comunidade v3",
+    "venda",
+    [
+     "COMUNIDADE"
+    ]
+   ]
+  ]
+ }
+}
