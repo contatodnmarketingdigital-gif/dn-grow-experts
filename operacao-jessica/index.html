@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow">
+<style>img{max-width:100%}body{margin:0;font:14px system-ui}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Operação Jéssica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: painel visual. Cada aba abre com semáforo e números grandes; funis desenhados com o gargalo marcado; tabela só no fim */
+:root{
+  --bg:#f6f5f7;--card:#fff;--fg:#1d1a22;--muted:#6b6473;--line:#e5e0e9;--soft:#f1eef3;
+  --accent:#b8165a;--accent-soft:#fae3ed;--bar:#d6487f;--bar2:#ecc3d4;
+  --ok:#1f8a50;--ok-soft:#e0f3e8;--warn:#b06800;--warn-soft:#fff0d6;--bad:#cc2b2b;--bad-soft:#fde4e4;
+  --display:"Archivo",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#131116;--card:#1c1920;--fg:#efeaf2;--muted:#a39bab;--line:#2e2934;--soft:#24202a;
+  --accent:#f0679a;--accent-soft:#3a1c29;--bar:#de5990;--bar2:#5e3247;
+  --ok:#5fc68b;--ok-soft:#163323;--warn:#f0a73c;--warn-soft:#352810;--bad:#f07070;--bad-soft:#3a1818;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131116;--card:#1c1920;--fg:#efeaf2;--muted:#a39bab;--line:#2e2934;--soft:#24202a;
+  --accent:#f0679a;--accent-soft:#3a1c29;--bar:#de5990;--bar2:#5e3247;
+  --ok:#5fc68b;--ok-soft:#163323;--warn:#f0a73c;--warn-soft:#352810;--bad:#f07070;--bad-soft:#3a1818;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.top .in,.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top .in{padding-block:12px 0}
+.marca{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+h1{font:900 22px/1.1 var(--display);margin:0}
+.upd{display:block;font:500 11.5px var(--mono);color:var(--muted);margin-top:3px}
+nav{display:flex;gap:2px;overflow-x:auto;margin-top:8px}
+nav a{padding:9px 12px;font-weight:600;font-size:14px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+nav a.on{color:var(--accent);border-color:var(--accent)}
+nav a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.periodos{display:inline-flex;background:var(--soft);border-radius:99px;padding:3px;gap:2px}
+.periodos button{border:0;background:none;color:var(--muted);font:600 13px var(--body);padding:7px 14px;border-radius:99px;cursor:pointer}
+.periodos button.on{background:var(--accent);color:#fff}
+.wrap{padding-block:20px 60px;display:flex;flex-direction:column;gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+h2{font:800 17px/1.2 var(--display);margin:0 0 2px;text-wrap:balance}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+/* números grandes */
+.big4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.big{border-radius:14px;padding:16px;background:var(--soft);min-width:0;display:flex;flex-direction:column;gap:4px}
+.big span{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.big b{font:900 clamp(26px,4vw,36px)/1 var(--display);font-variant-numeric:tabular-nums}
+.big small{font-size:12.5px;color:var(--muted)}
+.big.ok{background:var(--ok-soft)}.big.ok b{color:var(--ok)}
+.big.warn{background:var(--warn-soft)}.big.warn b{color:var(--warn)}
+.big.bad{background:var(--bad-soft)}.big.bad b{color:var(--bad)}
+.luz{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-1px}
+.luz.ok{background:var(--ok)}.luz.warn{background:var(--warn)}.luz.bad{background:var(--bad)}.luz.nd{background:var(--line)}
+/* barras de meta */
+.metas{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.meta-l{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.meta-l b{font-family:var(--display);font-size:15px}
+.trilho{position:relative;height:16px;border-radius:99px;background:var(--soft);overflow:hidden}
+.trilho i{position:absolute;inset:0 auto 0 0;border-radius:99px}
+.trilho .alvo{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
+.trilho-leg{display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--muted);margin-top:4px}
+/* cascata do dinheiro */
+.cascata{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end;height:230px}
+.cas{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.cas .col{width:100%;max-width:90px;border-radius:8px 8px 3px 3px;display:flex;align-items:flex-start;justify-content:center}
+.cas .v{font:800 13px var(--display);margin-bottom:4px;text-align:center;font-variant-numeric:tabular-nums}
+.cas .l{font-size:11.5px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.25}
+/* cartões de funil */
+.funis{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.fcard{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.fcard header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.fcard h3{font:800 16px/1.2 var(--display);margin:0}
+.fcard .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fcard .mini div{background:var(--soft);border-radius:10px;padding:8px}
+.fcard .mini span{display:block;font-size:11px;color:var(--muted)}
+.fcard .mini b{font:800 17px var(--display);font-variant-numeric:tabular-nums}
+.selo{font:800 11px/1 var(--body);padding:6px 9px;border-radius:99px;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.selo.ok{background:var(--ok-soft);color:var(--ok)}.selo.warn{background:var(--warn-soft);color:var(--warn)}.selo.bad{background:var(--bad-soft);color:var(--bad)}.selo.nd{background:var(--soft);color:var(--muted)}
+/* funil desenhado */
+.ff{display:flex;flex-direction:column;align-items:center;gap:0}
+.ff .et{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;border-radius:8px;padding:8px 14px;box-sizing:border-box;min-width:150px;max-width:100%}
+.ff .et b{font:900 18px var(--display);font-variant-numeric:tabular-nums}
+.ff .et span{font-size:12.5px;font-weight:600;opacity:.95;text-align:left}
+.ff .seta{font:700 12px var(--mono);padding:3px 10px;margin:3px 0;border-radius:99px;display:flex;align-items:center;gap:6px}
+.ff .seta.ok{color:var(--ok);background:var(--ok-soft)}.ff .seta.bad{color:var(--bad);background:var(--bad-soft)}.ff .seta.nd{color:var(--muted);background:var(--soft)}
+.ff .seta em{font-style:normal;font-family:var(--body);font-weight:800;font-size:10.5px;letter-spacing:.05em;background:var(--bad);color:#fff;padding:2px 6px;border-radius:4px}
+.gargalo{font-size:13px;background:var(--bad-soft);border-radius:10px;padding:10px 12px}
+.gargalo b{color:var(--bad)}
+.gargalo.ok{background:var(--ok-soft)}.gargalo.ok b{color:var(--ok)}
+/* comparação Black x Perpétuo */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vsc{border-radius:14px;padding:16px;border:2px solid var(--line);min-width:0}
+.vsc h3{font:800 15px var(--display);margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.vsc dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:13.5px}
+.vsc dt{color:var(--muted)}.vsc dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.vsc .lucro{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
+.vsc .lucro b{font:900 24px var(--display)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+/* pixel x greenn */
+.pg{display:flex;flex-direction:column;gap:10px}
+.pgl{display:grid;grid-template-columns:110px 1fr 50px;gap:10px;align-items:center;font-size:13px}
+.pgl .t{height:22px;border-radius:6px;background:var(--soft);overflow:hidden}.pgl .t i{display:block;height:100%;border-radius:6px}
+.pgl b{text-align:right;font-family:var(--display)}
+/* bom ruim */
+.veredito{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vbox{border-radius:12px;padding:12px 14px}
+.vbox h3{font:800 14px var(--display);margin:0 0 8px}
+.vbox ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.vbox li{display:flex;gap:8px}.vbox li::before{flex:none;font-weight:900}
+.vbox.ok{background:var(--ok-soft)}.vbox.ok h3,.vbox.ok li::before{color:var(--ok)}.vbox.ok li::before{content:"✓"}
+.vbox.bad{background:var(--bad-soft)}.vbox.bad h3,.vbox.bad li::before{color:var(--bad)}.vbox.bad li::before{content:"✕"}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:600;color:var(--muted);font-size:11.5px}
+.scroll{overflow-x:auto}
+.aviso{background:var(--warn-soft);border-radius:10px;padding:10px 14px;font-size:13px}
+.chart svg{width:100%;height:auto;display:block}
+.linha{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+@media (max-width:760px){.big4{grid-template-columns:1fr 1fr}.metas,.vs,.veredito{grid-template-columns:1fr}.cascata{height:200px}}
+</style>
+</head><body>
+
+<div class="top"><div class="in">
+  <div class="marca"><div><h1>Operação Jéssica</h1><span class="upd" id="upd">carregando…</span></div><div id="sel"></div></div>
+  <nav id="nav">
+    <a href="#geral" data-v="geral">Visão geral</a>
+    <a href="#pagina" data-v="pagina">Página de vendas</a>
+    <a href="#quiz" data-v="quiz">Quiz</a>
+    <a href="#organico" data-v="organico">Orgânico</a>
+    <a href="#black" data-v="black">Black</a>
+    <a href="#dias" data-v="dias">Dia a dia</a>
+  </nav>
+</div></div>
+
+<div class="wrap" id="app"><section><p class="sub">Carregando os números…</p></section></div>
+
+<script>
+const R=v=>(v<0?'− ':'')+'R$ '+Math.abs(v||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const R2=v=>'R$ '+(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const N=v=>(v||0).toLocaleString('pt-BR');
+const P=(a,b)=>b?(a/b*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—';
+const br=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'—';
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+let D,periodo='mes';
+try{const p=localStorage.getItem('jess-periodo');if(p)periodo=p}catch(e){}
+const nomeP={hoje:'Hoje','7d':'Últimos 7 dias',mes:'Mês'};
+function faixa(p){const h=D.hoje;if(p==='hoje')return[h,h];if(p==='7d')return[addD(h,-6),h];return[h.slice(0,8)+'01',h]}
+/* o investimento de outubro (captação da Black, 22 a 31/10) conta em 01/11, para fechar o ciclo da Black dentro de novembro */
+const dMeta=x=>x.d<'2026-11-01'?'2026-11-01':x.d;
+function meta(f,ini,fim,cru){const t={gasto:0,imp:0,cliques:0,lpv:0,vc:0,ic:0,compras:0,valor:0,leads:0};
+  D.meta.filter(x=>{const d=cru?x.d:dMeta(x);return d>=ini&&d<=fim})
+   .filter(x=>(!f||(Array.isArray(f)?f.includes(x.f):x.f===f))).forEach(x=>{for(const k in t)t[k]+=x[k]});return t}
+function greenn(f,ini,fim){const t={pagas:0,bruto:0,liquido_dn:0,aguardando:0,v_aguardando:0,estornos:0,v_estorno:0};
+  D.greenn.filter(x=>x.d>=ini&&x.d<=fim&&(!f||x.f===f)).forEach(x=>{for(const k in t)t[k]+=x[k]});
+  const c=D.config;t.liquido=t.liquido_dn/c.parte_dn;t.taxa=t.bruto-t.liquido;t.imposto=t.bruto*c.imposto;t.liq_imp=t.liquido-t.imposto;return t}
+function quizSum(ini,fim){const t={visitas:0,inicio:0,resultado:0,vsl:0,oferta:0,checkout:0},v={};
+  for(const[d,q]of Object.entries(D.quiz)){if(d<ini||d>fim)continue;for(const k in t)t[k]+=q.anuncio[k]||0;
+    for(const[id,x]of Object.entries(q.versoes)){v[id]=v[id]||{nome:x.nome,visitas:0,inicio:0,resultado:0,oferta:0,checkout:0};for(const k of['visitas','inicio','resultado','oferta','checkout'])v[id][k]+=x[k]||0}}
+  return{t,v}}
+const cobre=fim=>D.greenn_ate&&D.greenn_ate>=fim;
+function stCPA(c){if(c==null||!isFinite(c))return'nd';return c<=D.config.cpa_meta?'ok':c<=D.config.cpa_meta*1.5?'warn':'bad'}
+const selTxt={ok:'dentro da meta',warn:'atenção',bad:'fora da meta',nd:'sem venda'};
+const selo=s=>`<span class="selo ${s}">${selTxt[s]}</span>`;
+function cascataHTML(g,gasto){const lucro=g.liq_imp-gasto;
+  const cas=[['Bruto',g.bruto,'var(--accent)'],['Taxa Greenn',-g.taxa,'var(--bar2)'],['Imposto 6%',-g.imposto,'var(--bar2)'],['Anúncio',-gasto,'var(--bar2)'],['Lucro',lucro,lucro>=0?'var(--ok)':'var(--bad)']];
+  const cmax=Math.max(1,g.bruto,Math.abs(lucro));
+  return`<div class="cascata">${cas.map(([l,v,cor])=>`<div class="cas"><div class="v">${R(v)}</div><div class="col" style="height:${Math.max(3,Math.abs(v)/cmax*170)}px;background:${cor}"></div><div class="l">${l}</div></div>`).join('')}</div>`}
+const luz=s=>`<span class="luz ${s}"></span>`;
+
+/* funil desenhado: etapas [nome, valor, régua mínima de passagem] */
+function funilDesenho(st){const max=st[0][1]||1;let pior=null,h='';
+  st.forEach(([n,v,regra],i)=>{if(i&&regra!=null){const a=st[i-1][1];if(a>=5){const r=v/a,gap=r/regra;if(gap<1&&(!pior||gap<pior.gap))pior={i,gap,n,r,regra}}}});
+  st.forEach(([n,v,regra],i)=>{
+    if(i){const a=st[i-1][1],cl=regra==null||a<5?'nd':(v/a>=regra?'ok':'bad');
+      h+=`<div class="seta ${cl}">↓ ${P(v,a)}${pior&&pior.i===i?' <em>GARGALO</em>':''}</div>`}
+    const w=Math.max(34,Math.sqrt(v/max)*100);
+    h+=`<div class="et" style="width:${w}%;background:${pior&&pior.i===i?'var(--bad)':'var(--bar)'}"><span>${n}</span><b>${N(v)}</b></div>`});
+  return{html:`<div class="ff">${h}</div>`,pior}}
+function textoGargalo(p,fun){if(!p)return`<div class="gargalo ok"><b>Sem gargalo claro</b> com o volume atual: todas as passagens estão na régua ou com pouco dado.</div>`;
+  return`<div class="gargalo"><b>Gargalo: ${p.n.toLowerCase()}.</b> ${(p.r*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}% passam; o bom é acima de ${Math.round(p.regra*100)}%.</div>`}
+
+function funilPagina(m){return funilDesenho([['Cliques',m.cliques],['Visitas na página',m.lpv,0.7],['Checkout',m.ic,0.1],['Compras (pixel)',m.compras,0.2]])}
+function funilQuiz(q,m){return funilDesenho([['Abriram o quiz',q.visitas],['Começaram',q.inicio,0.5],['Resultado',q.resultado,0.8],['Oferta',q.oferta,0.6],['Checkout',q.checkout,0.25],['Compras (pixel)',m.compras,0.2]])}
+
+function cardFunil(nome,m,f,extra){const cpa=m.compras?m.gasto/m.compras:null,s=stCPA(cpa);
+  return`<div class="fcard"><header><h3>${luz(s)}${nome}</h3>${selo(s)}</header>
+   <div class="mini"><div><span>Investido</span><b>${R(m.gasto)}</b></div><div><span>Compras pixel</span><b>${N(m.compras)}</b></div><div><span>CPA pixel</span><b>${cpa?R(cpa):'—'}</b></div></div>
+   ${f.html}${textoGargalo(f.pior)}${extra||''}</div>`}
+
+function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-new Date(ini))/864e5)+1,c=D.config;
+  const m=meta(null,ini,fim),g=greenn(null,ini,fim),pix=m.compras;
+  const cpa=g.pagas?m.gasto/g.pagas:null,lucro=g.liq_imp-m.gasto,vdia=g.pagas/dias,ok=cobre(fim);
+  const sv=vdia>=c.vendas_dia_meta?'ok':vdia>=c.vendas_dia_meta/2?'warn':'bad';
+  // cascata
+  const cas=[['Bruto',g.bruto,'var(--accent)'],['Taxa Greenn',-g.taxa,'var(--bar2)'],['Imposto 6%',-g.imposto,'var(--bar2)'],['Anúncio',-m.gasto,'var(--bar2)'],['Lucro',lucro,lucro>=0?'var(--ok)':'var(--bad)']];
+  const cmax=Math.max(1,g.bruto,Math.abs(lucro));
+  const cascata=`<div class="cascata">${cas.map(([l,v,cor])=>`<div class="cas"><div class="v">${R(v)}</div><div class="col" style="height:${Math.max(3,Math.abs(v)/cmax*170)}px;background:${cor}"></div><div class="l">${l}</div></div>`).join('')}</div>`;
+  // funis
+  const mp=meta('pagina',ini,fim),mq=meta('quiz',ini,fim),q=quizSum(ini,fim).t;
+  const cards=[mp.gasto?cardFunil('Página de vendas',mp,funilPagina(mp)):'',mq.gasto?cardFunil('Quiz',mq,funilQuiz(q,mq)):''].join('');
+  // bom ruim
+  const bom=[],ruim=[];
+  if(cpa!=null)(cpa<=c.cpa_meta?bom:ruim).push(`CPA real de ${R2(cpa)} (meta até ${R(c.cpa_meta)})`);
+  (vdia>=c.vendas_dia_meta?bom:ruim).push(`${vdia.toLocaleString('pt-BR',{maximumFractionDigits:1})} vendas por dia (meta ${c.vendas_dia_meta})`);
+  (lucro>=0?bom:ruim).push(`Lucro de ${R(lucro)} depois de taxa, imposto e anúncio`);
+  [['Página de vendas',funilPagina(mp).pior,mp],['Quiz',funilQuiz(q,mq).pior,mq]].forEach(([n,p,x])=>{if(!x.gasto)return;if(p)ruim.push(`${n}: gargalo em "${p.n.toLowerCase()}" (${(p.r*100).toFixed(1).replace('.',',')}%)`);else bom.push(`${n}: sem gargalo claro no período`)});
+  if(g.aguardando)ruim.push(`${g.aguardando} Pix não pagos (${R(g.v_aguardando)}) para recuperar`);
+  if(g.pagas&&pix/g.pagas<0.7)ruim.push(`O pixel só enxerga ${P(pix,g.pagas)} das vendas: o Meta otimiza no escuro`);
+  const pmax=Math.max(1,g.pagas,pix);
+  return`${!ok?`<div class="aviso">⚠️ Vendas da Greenn lidas até <b>${br(D.greenn_ate)}</b>. Depois disso o número de vendas fica abaixo do real até a próxima leitura. O pixel marcou ${N(pix)} compra(s) no período.</div>`:''}
+  <section><h2>${nomeP[periodo]} · ${br(ini)}${ini!==fim?' a '+br(fim):''}</h2><p class="sub">Vendas reais pela Greenn · investimento pelo Meta Ads${periodo==='mes'?' (com a captação da Black de outubro)':''}</p>
+  <div class="big4">
+   <div class="big"><span>Investido</span><b>${R(m.gasto)}</b><small>todas as campanhas</small></div>
+   <div class="big ${sv}"><span>Vendas</span><b>${N(g.pagas)}</b><small>${vdia.toLocaleString('pt-BR',{maximumFractionDigits:1})} por dia · pixel ${N(pix)}</small></div>
+   <div class="big ${stCPA(cpa)}"><span>CPA real</span><b>${cpa!=null?R(cpa):'—'}</b><small>meta até ${R(c.cpa_meta)}</small></div>
+   <div class="big ${lucro>=0?'ok':'bad'}"><span>Lucro</span><b>${R(lucro)}</b><small>depois de taxa, imposto e anúncio</small></div>
+  </div></section>
+  <section><h2>Metas</h2><p class="sub">A linha preta é a meta</p><div class="metas">
+   <div><div class="meta-l"><span>Vendas por dia</span><b>${vdia.toLocaleString('pt-BR',{maximumFractionDigits:1})} de ${c.vendas_dia_meta}</b></div>
+    <div class="trilho"><i style="width:${Math.min(100,vdia/(c.vendas_dia_meta*1.5)*100)}%;background:var(--${sv})"></i><span class="alvo" style="left:66.6%"></span></div><div class="trilho-leg"><span>0</span><span>meta ${c.vendas_dia_meta}</span><span>${c.vendas_dia_meta*1.5}</span></div></div>
+   <div><div class="meta-l"><span>CPA real (quanto menor, melhor)</span><b>${cpa!=null?R(cpa):'—'} de até ${R(c.cpa_meta)}</b></div>
+    <div class="trilho"><i style="width:${cpa!=null?Math.min(100,cpa/(c.cpa_meta*2)*100):0}%;background:var(--${stCPA(cpa)==='nd'?'line':stCPA(cpa)})"></i><span class="alvo" style="left:50%"></span></div><div class="trilho-leg"><span>R$ 0</span><span>meta ${R(c.cpa_meta)}</span><span>${R(c.cpa_meta*2)}</span></div></div>
+  </div></section>
+  <section><h2>Para onde vai o dinheiro</h2><p class="sub">Do faturamento bruto ao lucro${periodo==='mes'?' · inclui o investimento de outubro da Black':''}</p>${cascataHTML(g,m.gasto)}</section>
+  ${cards?`<section><h2>Funis num olhar</h2><p class="sub">Barra vermelha = onde a pessoa mais desiste</p><div class="funis">${cards}</div></section>`:''}
+  <section><h2>O que está bom e o que está ruim</h2><p class="sub">${nomeP[periodo]}</p><div class="veredito">
+   <div class="vbox ok"><h3>Bom</h3><ul>${bom.map(x=>`<li>${x}</li>`).join('')||'<li>Nada na meta no período.</li>'}</ul></div>
+   <div class="vbox bad"><h3>Ruim</h3><ul>${ruim.map(x=>`<li>${x}</li>`).join('')||'<li>Nada fora da meta.</li>'}</ul></div></div></section>
+  <section><h2>Pixel × Greenn</h2><p class="sub">A Greenn é a venda real. O pixel é o que o Meta enxerga para otimizar.</p><div class="pg">
+   <div class="pgl"><span>Greenn</span><div class="t"><i style="width:${g.pagas/pmax*100}%;background:var(--accent)"></i></div><b>${N(g.pagas)}</b></div>
+   <div class="pgl"><span>Pixel</span><div class="t"><i style="width:${pix/pmax*100}%;background:var(--bar2)"></i></div><b>${N(pix)}</b></div></div></section>
+  ${D.alertas.length?`<section><h2>${luz('bad')}Alertas das contas</h2><ul>${D.alertas.map(a=>`<li>${a}</li>`).join('')}</ul></section>`:''}`}
+
+function tabelaCamp(f,ini,fim){const g={};D.meta.filter(x=>x.f===f&&x.d>=ini&&x.d<=fim).forEach(x=>{const t=g[x.c]=g[x.c]||{gasto:0,cliques:0,lpv:0,ic:0,compras:0};for(const k in t)t[k]+=x[k]});
+  const rows=Object.entries(g).filter(([,t])=>t.gasto>0).sort((a,b)=>b[1].gasto-a[1].gasto);
+  return`<div class="scroll"><table><tr><th>Campanha</th><th>Investido</th><th>Cliques</th><th>Visitas</th><th>Checkout</th><th>Compras</th><th>CPA</th></tr>
+  ${rows.map(([c,t])=>{const cpa=t.compras?t.gasto/t.compras:null;return`<tr><td>${luz(stCPA(cpa))}${c.replace(/\[(VENDAS|COMPRA)\]\s*/g,'')}</td><td>${R(t.gasto)}</td><td>${N(t.cliques)}</td><td>${N(t.lpv)}</td><td>${N(t.ic)}</td><td>${N(t.compras)}</td><td>${cpa?R2(cpa):'—'}</td></tr>`}).join('')}</table></div>`}
+
+function vPagina(){const[ini,fim]=faixa(periodo),m=meta('pagina',ini,fim),f=funilPagina(m),cpa=m.compras?m.gasto/m.compras:null;
+  return`<section><h2>Página de vendas · anual R$ 397 · ${nomeP[periodo]}</h2><p class="sub">Anúncio → página → checkout da Greenn</p>
+  <div class="big4"><div class="big"><span>Investido</span><b>${R(m.gasto)}</b></div><div class="big"><span>Custo por clique</span><b>${m.cliques?R2(m.gasto/m.cliques):'—'}</b></div>
+  <div class="big"><span>Custo por checkout</span><b>${m.ic?R(m.gasto/m.ic):'—'}</b></div><div class="big ${stCPA(cpa)}"><span>CPA pixel</span><b>${cpa?R(cpa):'—'}</b><small>meta até ${R(D.config.cpa_meta)}</small></div></div></section>
+  <section><h2>Onde a pessoa para</h2><p class="sub">Verde = passou na régua · vermelho = abaixo · cinza = pouco dado</p>${f.html}<div style="margin-top:14px">${textoGargalo(f.pior)}</div></section>
+  <section><h2>Campanhas</h2><p class="sub">A bolinha mostra o CPA contra a meta</p>${tabelaCamp('pagina',ini,fim)}</section>`}
+
+function vQuiz(){const[ini,fim]=faixa(periodo),m=meta('quiz',ini,fim),qq=quizSum(ini,fim),q=qq.t,f=funilQuiz(q,m),cpa=m.compras?m.gasto/m.compras:null;
+  const vers=Object.values(qq.v),vmax=Math.max(1,...vers.map(v=>v.visitas));
+  return`<section><h2>Quiz · anual R$ 397 · ${nomeP[periodo]}</h2><p class="sub">Anúncio → quiz → VSL → oferta → checkout · no ar desde 27/11</p>
+  <div class="big4"><div class="big"><span>Investido</span><b>${R(m.gasto)}</b></div><div class="big"><span>Custo por visita</span><b>${q.visitas?R2(m.gasto/q.visitas):'—'}</b></div>
+  <div class="big"><span>Custo por checkout</span><b>${q.checkout?R(m.gasto/q.checkout):'—'}</b></div><div class="big ${stCPA(cpa)}"><span>CPA pixel</span><b>${cpa?R(cpa):'—'}</b><small>${N(m.compras)} compra(s)</small></div></div></section>
+  <section><h2>Onde a pessoa para</h2><p class="sub">Só visitas de anúncio (robôs de revisão e testes fora)</p>${f.html}<div style="margin-top:14px">${textoGargalo(f.pior)}</div></section>
+  <section><h2>Chat × Etapas</h2><p class="sub">Quantos começam e quantos chegam ao checkout em cada versão</p><div class="pg">
+  ${vers.map(v=>`<div class="pgl"><span>${v.nome.split(' (')[0]}</span><div class="t"><i style="width:${v.visitas/vmax*100}%;background:var(--bar2)"></i></div><b>${N(v.visitas)}</b></div>
+   <div class="pgl"><span style="color:var(--muted)">começaram</span><div class="t"><i style="width:${v.inicio/vmax*100}%;background:var(--bar)"></i></div><b>${P(v.inicio,v.visitas)}</b></div>
+   <div class="pgl"><span style="color:var(--muted)">checkout</span><div class="t"><i style="width:${v.checkout/vmax*100}%;background:var(--accent)"></i></div><b>${N(v.checkout)}</b></div>`).join('')}</div></section>
+  <section><h2>Campanhas</h2>${tabelaCamp('quiz',ini,fim)}</section>`}
+
+function vBlack(){const ini='2026-10-01',fim=D.hoje,m=meta('black',ini,fim),g=greenn('black',ini,fim),c=D.config;
+  const dias=D.meta.filter(x=>x.f==='black'&&x.gasto>0).map(x=>x.d).sort();
+  const lucro=g.liq_imp-m.gasto,cpa=g.pagas?m.gasto/g.pagas:null,cap=meta('black','2026-10-01','2026-11-03');
+  const roas=m.gasto?g.bruto/m.gasto:0;
+  return`<section><h2>Black SSD · fechamento</h2><p class="sub">Anúncios de ${br(dias[0])} a ${br(dias[dias.length-1])} · carrinho em 04 e 05/11 · vendas da oferta Black até ${br(D.greenn_ate)}</p>
+  <div class="big4"><div class="big"><span>Investido</span><b>${R(m.gasto)}</b><small>${N(m.leads)} leads · CPL ${cap.leads?R2(cap.gasto/cap.leads):'—'}</small></div>
+  <div class="big ok"><span>Vendas</span><b>${N(g.pagas)}</b><small>pixel marcou ${N(m.compras)}</small></div>
+  <div class="big ${stCPA(cpa)}"><span>CPA real</span><b>${cpa?R(cpa):'—'}</b><small>ROAS ${roas.toLocaleString('pt-BR',{maximumFractionDigits:1})}</small></div>
+  <div class="big ${lucro>=0?'ok':'bad'}"><span>Lucro</span><b>${R(lucro)}</b><small>bruto ${R(g.bruto)}</small></div></div>
+  <p class="sub" style="margin-top:12px">${N(g.aguardando)} Pix não pagos (${R(g.v_aguardando)}) · ${N(g.estornos)} estornos (${R(g.v_estorno)}). As vendas incluem a base de alunas, que comprou pelo grupo e pelo orgânico além do anúncio.</p></section>
+  <section><h2>Para onde foi o dinheiro da Black</h2><p class="sub">Do faturamento bruto ao lucro · investimento de outubro e novembro somado</p>${cascataHTML(g,m.gasto)}</section>
+  <section><h2>Do lead à venda</h2><p class="sub">Captação de ${br(dias[0])} a 03/11 · carrinho a partir de 04/11</p>
+  <div class="big4"><div class="big"><span>Captação</span><b>${R(cap.gasto)}</b><small>${N(cap.leads)} leads</small></div>
+  <div class="big"><span>Custo por lead</span><b>${cap.leads?R2(cap.gasto/cap.leads):'—'}</b></div>
+  <div class="big"><span>Anúncio no carrinho</span><b>${R(m.gasto-cap.gasto)}</b><small>remarketing da oferta</small></div>
+  <div class="big ok"><span>Vendas por lead</span><b>${P(g.pagas,cap.leads)}</b><small>${N(g.pagas)} vendas ÷ ${N(cap.leads)} leads</small></div></div>
+  <p class="sub" style="margin-top:12px">Vendas por lead é uma referência: parte das compradoras veio da base e do orgânico, sem passar pelo cadastro.</p></section>`}
+
+function vDias(){const fim=D.hoje,ini=D.hoje.slice(0,8)+'01',rows=[];
+  for(let d=fim;d>=ini;d=addD(d,-1)){const m=meta(null,d,d,true),g=greenn(null,d,d);rows.push({d,m,g,cpa:g.pagas?m.gasto/g.pagas:null,lido:cobre(d)})}
+  const rr=[...rows].reverse(),w=rr.length,bw=600/w,max=Math.max(1,...rr.map(r=>r.m.gasto)),mx=Math.max(1,...rr.map(r=>r.g.pagas),D.config.vendas_dia_meta);
+  const y=v=>170-v/mx*150;
+  const svg=`<svg viewBox="0 0 640 215" role="img" aria-label="Investimento e vendas por dia">
+   ${rr.map((r,i)=>{const h=r.m.gasto/max*150;return`<rect x="${30+i*bw+2}" y="${170-h}" width="${bw-4}" height="${h}" rx="2" fill="var(--bar2)"><title>${br(r.d)}: ${R(r.m.gasto)}</title></rect>`}).join('')}
+   <line x1="30" x2="630" y1="${y(D.config.vendas_dia_meta)}" y2="${y(D.config.vendas_dia_meta)}" stroke="var(--ok)" stroke-dasharray="5 4"/>
+   <text x="628" y="${y(D.config.vendas_dia_meta)-5}" font-size="11" text-anchor="end" fill="var(--ok)">meta ${D.config.vendas_dia_meta} vendas/dia</text>
+   <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${rr.filter(r=>r.lido).map((r,i)=>`${30+i*bw+bw/2},${y(r.g.pagas)}`).join(' ')}"/>
+   ${rr.map((r,i)=>r.lido&&r.g.pagas?`<circle cx="${30+i*bw+bw/2}" cy="${y(r.g.pagas)}" r="3.5" fill="var(--accent)"><title>${br(r.d)}: ${r.g.pagas} vendas</title></circle>`:'').join('')}
+   ${rr.map((r,i)=>i%4===0||i===w-1?`<text x="${30+i*bw+bw/2}" y="190" font-size="11" text-anchor="middle" fill="var(--muted)">${br(r.d)}</text>`:'').join('')}
+   <text x="30" y="208" font-size="11" fill="var(--muted)">barras rosa-claro: investido (máx. ${R(max)}) · linha: vendas na Greenn</text></svg>`;
+  return`<section><h2>Novembro dia a dia</h2><p class="sub">Vendas lidas até ${br(D.greenn_ate)} · aqui cada dia mostra o próprio investimento; o de outubro (R$ ${N(Math.round(meta('black','2026-10-01','2026-10-31',true).gasto))}) só entra no total do mês</p><div class="chart">${svg}</div></section>
+  <section><div class="scroll"><table><tr><th>Dia</th><th>Investido</th><th>Vendas</th><th>Pixel</th><th>CPA real</th><th>Lucro</th></tr>
+  ${rows.map(r=>`<tr><td>${r.lido?luz(r.g.pagas?stCPA(r.cpa):(r.m.gasto?'bad':'nd')):luz('nd')}${br(r.d)}</td><td>${R(r.m.gasto)}</td><td>${r.lido?N(r.g.pagas):'a ler'}</td><td>${N(r.m.compras)}</td><td>${r.cpa?R2(r.cpa):'—'}</td><td>${r.lido?R(r.g.liq_imp-r.m.gasto):'—'}</td></tr>`).join('')}</table></div></section>`}
+
+function vOrganico(){const o=D.organico||{posts:[],grupos:{},serie:{}};
+  const ps=o.posts.filter(p=>p.palavra&&!p.anuncio).sort((a,b)=>b.data.localeCompare(a.data));
+  const nov=ps.filter(p=>p.data>=D.hoje.slice(0,8)+'01'),ped=nov.reduce((s,p)=>s+p.pedidos_est,0);
+  const s=o.serie||{},meses=Object.keys(s.alcance_organico||{}),porDia=meses.map(m=>[m,s.alcance_organico[m]/(s.dias[m]||1)]);
+  const ult=porDia[porDia.length-1]||['',0],pri=porDia[0]||['',1],queda=pri[1]?(ult[1]/pri[1]-1):0;
+  const nomeMes=m=>['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+m.slice(5)-1]+'/'+m.slice(2,4);
+  const amax=Math.max(1,...porDia.map(x=>x[1]));
+  const serie=`<div class="cascata" style="grid-template-columns:repeat(${porDia.length||1},1fr);height:190px">${porDia.map(([m,v])=>`<div class="cas"><div class="v" style="font-size:10.5px">${Math.round(v/1000)} mil</div><div class="col" style="height:${Math.max(3,v/amax*130)}px;background:${m===ult[0]?'var(--bad)':'var(--bar2)'}"></div><div class="l">${nomeMes(m)}</div></div>`).join('')}</div>`;
+  // funil orgânico do R$ 9,90
+  const etapas=[['Post com palavra-chave',nov.length+' posts'],['Pedidos nos comentários',N(ped)],['Direct no ManyChat',null],['Checkout R$ 9,90',null],['Compra R$ 9,90',null],['Order bump +4 dias',null],['SSD anual R$ 397',null]];
+  const fun=`<div class="ff">${etapas.map(([n,v],i)=>`${i?`<div class="seta nd">↓</div>`:''}<div class="et" style="width:${92-i*8}%;background:${v==null?'var(--line)':'var(--bar)'};color:${v==null?'var(--muted)':'#fff'}"><span>${n}</span><b>${v==null?'a conectar':v}</b></div>`).join('')}</div>`;
+  // palavras
+  const pal={};ps.forEach(p=>{const t=pal[p.palavra]=pal[p.palavra]||{n:0,ped:0,alc:0};t.n++;t.ped+=p.pedidos_est;t.alc+=p.alcance||0});
+  const pmax=Math.max(1,...Object.values(pal).map(t=>t.ped/t.n));
+  const gnome={viral_cta:'Treino viral com palavra-chave',black_treino:'Treino na Black',black_anuncio:'Post de venda da Black',pos_black_cta:'Palavra-chave depois da Black',sem_cta:'Sem palavra-chave'};
+  const gs=Object.entries(o.grupos||{}),gmax=Math.max(1,...gs.map(([,g])=>g.pedidos_por_post));
+  return`<div class="aviso">Orgânico lido em <b>${br(o.lido)}</b> (Business Suite e comentários no instagram.com). A próxima leitura precisa do Chrome conectado. O funil de R$ 9,90 ainda não tem dado de ManyChat nem de vendas.</div>
+  <section><h2>Orgânico · Instagram @jessicacristiannii</h2><p class="sub">Posts com palavra-chave em novembro e alcance orgânico do ano</p>
+  <div class="big4"><div class="big ${queda<-0.3?'bad':'ok'}"><span>Alcance orgânico/dia</span><b>${Math.round(ult[1]/1000)} mil</b><small>${(queda*100).toFixed(0)}% contra ${pri[0]?nomeMes(pri[0]):''}</small></div>
+  <div class="big"><span>Posts com palavra-chave</span><b>${N(nov.length)}</b><small>em novembro, até ${br(o.lido)}</small></div>
+  <div class="big"><span>Pedidos nos comentários</span><b>${N(ped)}</b><small>estimativa pelos comentários lidos</small></div>
+  <div class="big ${nov.length&&ped/nov.length>=20?'ok':'bad'}"><span>Pedidos por post</span><b>${nov.length?Math.round(ped/nov.length):0}</b><small>bom acima de 20</small></div></div></section>
+  <section><h2>Funil orgânico do desafio R$ 9,90</h2><p class="sub">Cinza = etapa sem dado ainda. Para fechar: ManyChat (quem recebeu o link) e as vendas do produto de R$ 9,90 na Greenn.</p>${fun}</section>
+  <section><h2>Que tipo de post gera pedido</h2><p class="sub">Pedidos por post (comentários com SSD, EU QUERO, BLACK, valor ou link)</p><div class="pg">
+   ${gs.map(([k,g])=>`<div class="pgl" style="grid-template-columns:190px 1fr 50px"><span>${gnome[k]||k}</span><div class="t"><i style="width:${g.pedidos_por_post/gmax*100}%;background:${g.pedidos_por_post>=20?'var(--ok)':'var(--bad)'}"></i></div><b>${g.pedidos_por_post}</b></div>`).join('')}</div>
+   <p class="sub" style="margin-top:12px">Por palavra-chave:</p><div class="pg">
+   ${Object.entries(pal).map(([w,t])=>`<div class="pgl" style="grid-template-columns:190px 1fr 50px"><span><b style="font-family:var(--mono);text-align:left">${w}</b> · ${t.n} posts</span><div class="t"><i style="width:${t.ped/t.n/pmax*100}%;background:var(--bar)"></i></div><b>${Math.round(t.ped/t.n)}</b></div>`).join('')}</div></section>
+  <section><h2>Posts com palavra-chave</h2><p class="sub">Clique para abrir o post e conferir</p><div class="scroll"><table><tr><th>Post</th><th>Palavra</th><th>Alcance</th><th>Comentários</th><th>Pedidos</th><th>% pedido</th></tr>
+   ${ps.map(p=>`<tr><td>${luz(p.pedidos_est>=20?'ok':p.pedidos_est>=5?'warn':'bad')}<a href="https://www.instagram.com/p/${p.code}/" target="_blank" rel="noopener" style="color:var(--fg)">${br(p.data)} · ${p.leg}</a></td><td><span class="selo nd">${p.palavra}</span></td><td>${N(Math.round(p.alcance||0))}</td><td>${N(Math.round(p.coment_total||0))}</td><td>${N(p.pedidos_est)}</td><td>${Math.round(p.pct||0)}%</td></tr>`).join('')}</table></div></section>
+  <section><h2>Alcance orgânico por dia, mês a mês</h2><p class="sub">Média diária do alcance orgânico (Business Suite)</p>${serie}</section>`}
+
+const views={geral:vGeral,pagina:vPagina,quiz:vQuiz,organico:vOrganico,black:vBlack,dias:vDias};
+function render(){let v=(location.hash||'#geral').slice(1);if(!views[v])v='geral';
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  const temP=['geral','pagina','quiz'].includes(v);
+  document.getElementById('sel').innerHTML=temP?`<div class="periodos" role="tablist">${['hoje','7d','mes'].map(p=>`<button role="tab" aria-selected="${p===periodo}" class="${p===periodo?'on':''}" data-p="${p}">${nomeP[p]}</button>`).join('')}</div>`:'';
+  document.getElementById('app').innerHTML=views[v]();
+  document.querySelectorAll('.periodos button').forEach(b=>b.onclick=()=>{periodo=b.dataset.p;try{localStorage.setItem('jess-periodo',periodo)}catch(e){};render()})}
+addEventListener('hashchange',render);
+fetch('dados.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;document.getElementById('upd').textContent='Atualizado em '+d.gerado+' · vendas Greenn até '+br(d.greenn_ate);render()})
+ .catch(e=>{document.getElementById('app').innerHTML='<section><p>Não consegui carregar os dados ('+e.message+').</p></section>'});
+</script>
+
+</body></html>
