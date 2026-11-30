@@ -9,6 +9,9 @@ on:
     - cron: "10 10 * * *"   # 07:10 em Brasília, todo dia
     - cron: "10 16 * * *"   # 13:10 em Brasília (pega as vendas da manhã)
   workflow_dispatch: {}     # botão "Run workflow" para atualizar na hora
+  push:                     # também roda quando o próprio workflow ou o script da nuvem mudam (teste na hora)
+    branches: [main]
+    paths: [".github/workflows/atualizar.yml", "nuvem/atualizar.py"]
 
 permissions:
   contents: write
