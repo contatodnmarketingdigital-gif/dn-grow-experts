@@ -24,6 +24,11 @@ INI_MES = ATE.replace(day=1); INI_15 = ATE - dt.timedelta(days=DIAS - 1)
 DIAS15 = [str(INI_15 + dt.timedelta(days=i)) for i in range(DIAS)]
 LOG = []
 
+def segredo(nome):
+    """Lê o segredo e tira espaço, quebra de linha e aspas que vêm junto ao colar no GitHub."""
+    v = (os.environ.get(nome) or "").strip().strip('"').strip("'").strip()
+    return v or None
+
 def zero(): return dict(sp=0.0, lead=0.0, buy=0.0, rec=0.0)
 def somar(a, l):
     for k in ("sp", "lead", "buy", "rec"): a[k] += l[k] or 0
@@ -50,7 +55,7 @@ def graph(caminho, params, token):
     return out
 
 def insights(cliente):
-    c = CFG[cliente]; tk = os.environ.get(c["token_env"])
+    c = CFG[cliente]; tk = segredo(c["token_env"])
     if not tk: LOG.append(f"{cliente}: sem o segredo {c['token_env']}, ficam os números anteriores"); return None
     linhas = []
     for conta in c["contas"]:
@@ -106,7 +111,7 @@ def vendas_brainpro():
     """Base (última rodada) + webhooks a partir do dia em que a base foi gerada (esse dia e os seguintes são refeitos)."""
     base_p = os.path.join(AQUI, "dados", "brainpro_vendas_reais.json")
     base = json.load(open(base_p, encoding="utf-8"))
-    c = CFG["brainpro"]; k = os.environ.get(c["receptor_chave_env"])
+    c = CFG["brainpro"]; k = segredo(c["receptor_chave_env"])
     corte = base["gerado"][:10]
     if not k: LOG.append("Brain Pro: sem o segredo VOOMP_KEY_BRAINPRO, vendas reais ficam como estavam"); return base
     import lib_vendas as L
