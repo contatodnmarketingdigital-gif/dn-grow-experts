@@ -227,5 +227,8 @@ if __name__ == "__main__":
     # status da rodada (sem nenhuma chave): quem atualizou e o que faltou, para conferir sem abrir o log do GitHub
     status = dict(rodada=AGORA.strftime("%d/%m/%Y %H:%M"), dados_ate=str(ATE),
                   segredos={k: bool(os.environ.get(k)) for k in ("META_ACCESS_TOKEN", "META_ACCESS_TOKEN_JESSICA", "META_ACCESS_TOKEN_METRIK", "VOOMP_KEY_BRAINPRO")},
+                  # impressão digital (tamanho + 6 primeiros caracteres do SHA-256), para comparar com a chave do computador sem revelar nada
+                  impressao={k: (f"{len(segredo(k))} · {__import__('hashlib').sha256(segredo(k).encode()).hexdigest()[:6]}" if segredo(k) else None)
+                             for k in ("META_ACCESS_TOKEN", "META_ACCESS_TOKEN_JESSICA", "META_ACCESS_TOKEN_METRIK", "VOOMP_KEY_BRAINPRO")},
                   clientes={k: ("atualizado" if v is not None else "sem atualização") for k, v in NOVOS.items()}, avisos=LOG)
     json.dump(status, open(os.path.join(AQUI, "dados", "status.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
