@@ -348,11 +348,18 @@ function resultadoFunil(r,gasto,sub,extra,m){const c=D.config,lucro=r.l-r.b*c.im
   <div class="big ${lucro>=0?'ok':'bad'}"><span>Lucro</span><b>${R(lucro)}</b><small>depois de taxa, imposto e anúncio</small></div>
   <div class="big ${stCPA(cpa)}"><span>CPA real</span><b>${cpa?R(cpa):'—'}</b><small>${extra}</small></div></div>`}
 
+/* Mês × últimos 7 dias × hoje, lado a lado, nas abas Página e Quiz (01/12/2026) */
+function comparaPeriodos(fun){const c=D.config,lin=['mes','7d','hoje'].map(p=>{const[i,f]=faixa(p),m=meta(fun,i,f),L_=leituras(i,f),r=fun==='quiz'?L_.rq:L_.r3,lucro=r.l-r.b*c.imposto-m.gasto,cpa=r.n?m.gasto/r.n:null;
+   return`<tr><td>${nomeP[p]}<br><small style="color:var(--muted)">${br(i)}${i!==f?' a '+br(f):''}</small></td><td>${R(m.gasto)}</td><td>${N(r.n)}${fun==='pagina'?`<br><small style="color:var(--muted)">${N(L_.r1.n)} pelo clique</small>`:''}</td><td>${N(r.as)} · ${N(r.un)}</td><td>${N(m.assin)} · ${N(m.compras_so)}</td><td>${R(r.b)}</td><td class="${lucro>=0?'pos':'neg'}">${R(lucro)}</td><td>${luz(stCPA(cpa))}${cpa?R(cpa):'—'}</td></tr>`}).join('');
+  return`<section><h2>Mês × últimos 7 dias × hoje</h2><p class="sub">Vendas na Greenn${fun==='pagina'?' (nos dias com anúncio da página)':' (com a UTM do quiz)'} · assinatura · pagamento único · gerenciador = assinaturas · compras</p>
+  <div class="scroll"><table class="lf"><tr><th>Período</th><th>Investido</th><th>Vendas</th><th>Assinatura · único</th><th>Gerenciador</th><th>Faturamento</th><th>Lucro</th><th>CPA real</th></tr>${lin}</table></div></section>`}
+
 function vPagina(){const[ini,fim]=faixa(periodo),m=meta('pagina',ini,fim),f=funilPagina(m),cpa=m.compras?m.gasto/m.compras:null;
   return`<section><h2>Página de vendas · anual R$ 397 · ${nomeP[periodo]}</h2><p class="sub">Anúncio → página → checkout da Greenn</p>
   <div class="big4"><div class="big"><span>Investido c/ imposto</span><b>${R(m.gasto)}</b></div><div class="big"><span>Custo por clique</span><b>${m.cliques?R2(m.gasto/m.cliques):'—'}</b></div>
   <div class="big"><span>Custo por checkout</span><b>${m.ic?R(m.gasto/m.ic):'—'}</b></div><div class="big ${stCPA(cpa)}"><span>CPA gerenciador</span><b>${cpa?R(cpa):'—'}</b><small>${N(m.compras)} venda(s) no gerenciador</small></div></div>
   ${(()=>{const L_=leituras(ini,fim);return resultadoFunil(L_.r3,m.gasto,`Greenn, nos dias com anúncio da página · ${N(L_.r1.n)} pelo clique no anúncio`,`meta até ${R(D.config.cpa_meta)}`,m)})()}</section>
+  ${comparaPeriodos('pagina')}
   ${testePagina(ini,fim)}
   <section><h2>Onde a pessoa para</h2><p class="sub">Verde = passou na régua · vermelho = abaixo · cinza = pouco dado</p>${f.html}<div style="margin-top:14px">${textoGargalo(f.pior)}</div></section>
   <section><h2>Campanhas</h2><p class="sub">A bolinha mostra o CPA contra a meta</p>${tabelaCamp('pagina',ini,fim)}</section>`}
@@ -363,6 +370,7 @@ function vQuiz(){const[ini,fim]=faixa(periodo),m=meta('quiz',ini,fim),qq=quizSum
   <div class="big4"><div class="big"><span>Investido c/ imposto</span><b>${R(m.gasto)}</b></div><div class="big"><span>Custo por visita</span><b>${q.visitas?R2(m.gasto/q.visitas):'—'}</b></div>
   <div class="big"><span>Custo por checkout</span><b>${q.checkout?R(m.gasto/q.checkout):'—'}</b></div><div class="big ${stCPA(cpa)}"><span>CPA gerenciador</span><b>${cpa?R(cpa):'—'}</b><small>${N(m.compras)} venda(s) no gerenciador</small></div></div>
   ${resultadoFunil(leituras(ini,fim).rq,m.gasto,'Greenn, vendas que vieram do anúncio do quiz',`meta até ${R(D.config.cpa_meta)}`,m)}</section>
+  ${comparaPeriodos('quiz')}
   <section><h2>Onde a pessoa para</h2><p class="sub">Só visitas de anúncio (robôs de revisão e testes fora)</p>${f.html}<div style="margin-top:14px">${textoGargalo(f.pior)}</div></section>
   <section><h2>Chat × Etapas</h2><p class="sub">Quantos começam e quantos chegam ao checkout em cada versão</p><div class="pg">
   ${vers.map(v=>`<div class="pgl"><span>${v.nome.split(' (')[0]}</span><div class="t"><i style="width:${v.visitas/vmax*100}%;background:var(--bar2)"></i></div><b>${N(v.visitas)}</b></div>
