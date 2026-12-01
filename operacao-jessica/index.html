@@ -322,7 +322,7 @@ function vDias(){const fim=D.hoje,ini=D.hoje.slice(0,8)+'01',rows=[];
    ${rr.map((r,i)=>r.lido&&r.g.pagas?`<circle cx="${30+i*bw+bw/2}" cy="${y(r.g.pagas)}" r="3.5" fill="var(--accent)"><title>${br(r.d)}: ${r.g.pagas} vendas</title></circle>`:'').join('')}
    ${rr.map((r,i)=>i%4===0||i===w-1?`<text x="${30+i*bw+bw/2}" y="190" font-size="11" text-anchor="middle" fill="var(--muted)">${br(r.d)}</text>`:'').join('')}
    <text x="30" y="208" font-size="11" fill="var(--muted)">barras rosa-claro: investido (máx. ${R(max)}) · linha: vendas na Greenn</text></svg>`;
-  return`<section><h2>Novembro dia a dia</h2><p class="sub">Vendas lidas até ${br(D.greenn_ate)} · aqui cada dia mostra o próprio investimento; o de outubro (R$ ${N(Math.round(meta('black','2026-10-01','2026-10-31',true).gasto))}) só entra no total do mês</p><div class="chart">${svg}</div></section>
+  return`<section><h2>${['','Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][+D.hoje.slice(5,7)]} dia a dia</h2><p class="sub">Vendas lidas até ${br(D.greenn_ate)} · aqui cada dia mostra o próprio investimento; o de outubro (R$ ${N(Math.round(meta('black','2026-10-01','2026-10-31',true).gasto))}) só entra no total do mês</p><div class="chart">${svg}</div></section>
   <section><div class="scroll"><table><tr><th>Dia</th><th>Investido</th><th>Vendas</th><th>Pixel</th><th>CPA real</th><th>Lucro</th></tr>
   ${rows.map(r=>`<tr><td>${r.lido?luz(r.g.pagas?stCPA(r.cpa):(r.m.gasto?'bad':'nd')):luz('nd')}${br(r.d)}</td><td>${R(r.m.gasto)}</td><td>${r.lido?N(r.g.pagas):'a ler'}</td><td>${N(r.m.compras)}</td><td>${r.cpa?R2(r.cpa):'—'}</td><td>${r.lido?R(r.g.liq_imp-r.m.gasto):'—'}</td></tr>`).join('')}</table></div></section>`}
 
@@ -428,7 +428,7 @@ function render(){let v=(location.hash||'#geral').slice(1);if(!views[v])v='geral
   document.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{filtroCr=b.dataset.fc;render()});
   document.querySelectorAll('.periodos button').forEach(b=>b.onclick=()=>{periodo=b.dataset.p;try{localStorage.setItem('jess-periodo',periodo)}catch(e){};render()})}
 addEventListener('hashchange',render);
-fetch('dados.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;document.getElementById('upd').textContent='Atualizado em '+d.gerado+' · vendas Greenn até '+br(d.greenn_ate);render();fetch('anuncios.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{A=a;render()}).catch(()=>{})})
+fetch('dados.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;if(D.hoje.slice(8)==='01')D.hoje=addD(D.hoje,-1);document.getElementById('upd').textContent='Atualizado em '+d.gerado+' · vendas Greenn até '+br(d.greenn_ate);render();fetch('anuncios.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{A=a;render()}).catch(()=>{})})
  .catch(e=>{document.getElementById('app').innerHTML='<section><p>Não consegui carregar os dados ('+e.message+').</p></section>'});
 </script>
 
