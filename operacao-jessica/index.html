@@ -40,6 +40,9 @@ h2{font:800 17px/1.2 var(--display);margin:0 0 2px;text-wrap:balance}
 .sub{color:var(--muted);font-size:12.5px;margin:0 0 14px}
 /* números grandes */
 .big4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.big5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media (max-width:1000px){.big5{grid-template-columns:repeat(3,1fr)}}
+.lf td.pos{color:var(--ok);font-weight:700}.lf td.neg{color:var(--bad);font-weight:700}.lf tr.sub td{color:var(--muted);font-size:12px}.lf tr.sub td:first-child{padding-left:22px}.lf tr.tot td{font-weight:800;border-top:2px solid var(--line)}
 .big{border-radius:14px;padding:16px;background:var(--soft);min-width:0;display:flex;flex-direction:column;gap:4px}
 .big span{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .big b{font:900 clamp(26px,4vw,36px)/1 var(--display);font-variant-numeric:tabular-nums}
@@ -150,7 +153,7 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
 .mt{display:block;font:600 10.5px var(--mono);color:var(--muted);margin-top:2px}
 .cr .mm div.ok,.camp .met div.ok{background:var(--ok-soft)}.cr .mm div.bad,.camp .met div.bad{background:var(--bad-soft)}
 .cr .mm div.ok b{color:var(--ok)}.cr .mm div.bad b{color:var(--bad)}
-@media (max-width:760px){.big4{grid-template-columns:1fr 1fr}.metas,.vs,.veredito{grid-template-columns:1fr}.cascata{height:200px}}
+@media (max-width:760px){.big4,.big5{grid-template-columns:1fr 1fr}.metas,.vs,.veredito{grid-template-columns:1fr}.cascata{height:200px}}
 </style>
 </head><body>
 
@@ -224,6 +227,34 @@ function cardFunil(nome,m,f,extra){const cpa=m.compras?m.gasto/m.compras:null,s=
    <div class="mini"><div><span>Investido c/ imposto</span><b>${R(m.gasto)}</b></div><div><span>Compras pixel</span><b>${N(m.compras)}</b></div><div><span>CPA pixel</span><b>${cpa?R(cpa):'—'}</b></div></div>
    ${f.html}${textoGargalo(f.pior)}${extra||''}</div>`}
 
+const PLANOS=[[/mensal/i,'Mensal R$ 97 · recorrente'],[/semestral/i,'Semestral R$ 297'],[/trimestral/i,'Trimestral R$ 197'],[/pagamento .nico/i,'Anual R$ 397 · pagamento único'],[/secar sem disciplina - anual/i,'Anual R$ 397 · assinatura']];
+const plano=o=>{for(const[r,n]of PLANOS)if(r.test(o||''))return n;return'Anual R$ 297 · exceção e outras ofertas'};
+const cls=v=>v>=0?'pos':'neg';
+/* Conferência com a conta Greenn da Jéssica (números que a Delaine trouxe; a conta da DN só vê os produtos em coprodução) */
+const CONTA_JESS={'2026-11':{trans:293,parte:32977.09,antigo:'10 vendas pagas (R$ 1.670) são do produto antigo 165519, sem coprodução: são 100% da Jéssica'}};
+function contaJess(ini,fim){const x=CONTA_JESS[fim.slice(0,7)];if(periodo!=='mes'||!x)return'';const g=greenn(null,ini,fim);
+  return`<div class="aviso" style="margin-top:14px"><b>Confere com a conta da Jéssica:</b> as ${N(x.trans)} transações do mês são ${N(g.pagas)} pagas, ${N(g.aguardando)} aguardando ou não pagas e ${N(g.estornos)} estornos. Os ${R2(x.parte)} são a parte dela (60%) nas vendas pagas. Somando a parte da DN, o líquido real é <b>${R(g.liquido)}</b> e o bruto, <b>${R(g.bruto)}</b>. ${x.antigo}.</div>`}
+
+function lucroFunis(ini,fim){const c=D.config,L=x=>x.liquido_dn/c.parte_dn-x.bruto*c.imposto;
+  const gb=greenn('black',ini,fim),gp=greenn('perpetuo',ini,fim),gt=greenn(null,ini,fim);
+  const mb=meta('black',ini,fim),mp=meta('pagina',ini,fim),mq=meta('quiz',ini,fim),mt=meta(null,ini,fim);
+  const outros=mt.gasto-mb.gasto-mp.gasto-mq.gasto,ip=mp.gasto+mq.gasto,px=mp.compras+mq.compras;
+  const pxl=m=>m?`${N(m.compras)}${m.valor?' · '+R(m.valor):''}`:'—';
+  const lin=(n,inv,v,b,l,k='',m)=>`<tr class="${k}"><td>${n}</td><td>${inv==null?'—':R(inv)}</td><td>${v==null?'—':N(v)}</td><td>${pxl(m)}</td><td>${b==null?'—':R(b)}</td><td class="${l==null?'':cls(l)}">${l==null?'—':R(l)}</td></tr>`;
+  const est=(n,m)=>lin(n+' · estimativa',m.gasto,null,null,gp.liq_imp*m.compras/px-m.gasto,'sub',m);
+  const linhas=[lin('Black',mb.gasto,gb.pagas,gb.bruto,gb.liq_imp-mb.gasto,'',mb),
+    lin('Perpétuo (página + quiz)',ip,gp.pagas,gp.bruto,gp.liq_imp-ip,'',{compras:px,valor:mp.valor+mq.valor}),
+    px&&gp.pagas?est('Página de vendas',mp)+est('Quiz',mq):'',
+    outros>0.5?lin('Outros anúncios (seguidores, distribuição)',outros,null,null,-outros):'',
+    lin('Total',mt.gasto,gt.pagas,gt.bruto,gt.liq_imp-mt.gasto,'tot',mt)].join('');
+  const P_={};D.greenn.filter(x=>x.d>=ini&&x.d<=fim&&x.f!=='black').forEach(x=>{const k=plano(x.oferta),t=P_[k]=P_[k]||{pagas:0,bruto:0,liquido_dn:0,aguardando:0,estornos:0};for(const q in t)t[q]+=x[q]||0});
+  const pl=Object.entries(P_).sort((a,b)=>b[1].bruto-a[1].bruto);
+  return`<section><h2>Lucro por funil</h2><p class="sub">Lucro = líquido da Greenn − imposto 6% − anúncio com imposto do Meta${periodo==='mes'?' · a Black inclui o investimento de outubro':''}. A Greenn não separa página e quiz: a divisão entre os dois é estimada pelas compras do pixel (${N(mp.compras)} página, ${N(mq.compras)} quiz).</p>
+  <div class="scroll"><table class="lf"><tr><th>Funil</th><th>Investido</th><th>Vendas Greenn</th><th>Pixel (gerenciador)</th><th>Bruto</th><th>Lucro</th></tr>${linhas}</table></div><p class="sub" style="margin-top:10px">O gerenciador só recebe o evento de compra. Nenhum evento de assinatura (Subscribe) chega ao pixel: as assinaturas aparecem só na Greenn, na tabela abaixo.</p>${contaJess(ini,fim)}</section>
+  ${pl.length?`<section><h2>Perpétuo por plano · assinaturas</h2><p class="sub">Lucro antes do anúncio (a Greenn não diz de qual anúncio veio cada venda) · Black fica de fora</p>
+  <div class="scroll"><table class="lf"><tr><th>Plano</th><th>Vendas</th><th>Bruto</th><th>Lucro antes do anúncio</th><th>Pendentes</th></tr>
+  ${pl.map(([n,t])=>`<tr><td>${n}</td><td>${N(t.pagas)}</td><td>${R(t.bruto)}</td><td class="${cls(L(t))}">${R(L(t))}</td><td>${t.aguardando||t.estornos?[t.aguardando?N(t.aguardando)+' aguardando':'',t.estornos?N(t.estornos)+' estorno(s)':''].filter(Boolean).join(' · '):'—'}</td></tr>`).join('')}</table></div></section>`:''}`}
+
 function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-new Date(ini))/864e5)+1,c=D.config;
   const m=meta(null,ini,fim),g=greenn(null,ini,fim),pix=m.compras;
   const cpa=g.pagas?m.gasto/g.pagas:null,lucro=g.liq_imp-m.gasto,vdia=g.pagas/dias,ok=cobre(fim);
@@ -246,7 +277,8 @@ function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-n
   const pmax=Math.max(1,g.pagas,pix);
   return`${!ok?`<div class="aviso">⚠️ Vendas da Greenn lidas até <b>${br(D.greenn_ate)}</b>. Depois disso o número de vendas fica abaixo do real até a próxima leitura. O pixel marcou ${N(pix)} compra(s) no período.</div>`:''}
   <section><h2>${nomeP[periodo]} · ${br(ini)}${ini!==fim?' a '+br(fim):''}</h2><p class="sub">Vendas reais pela Greenn · investimento pelo Meta Ads${periodo==='mes'?' (com a captação da Black de outubro)':''}</p>
-  <div class="big4">
+  <div class="big5">
+   <div class="big"><span>Faturamento bruto</span><b>${R(g.bruto)}</b><small>líquido ${R(g.liquido)} · com imposto ${R(g.liq_imp)}</small></div>
    <div class="big"><span>Investido com imposto</span><b>${R(m.gasto)}</b><small>Gerenciador ${R(m.gasto_g)} + 13,83% do Meta</small></div>
    <div class="big ${sv}"><span>Vendas</span><b>${N(g.pagas)}</b><small>${vdia.toLocaleString('pt-BR',{maximumFractionDigits:1})} por dia · pixel ${N(pix)}</small></div>
    <div class="big ${stCPA(cpa)}"><span>CPA real</span><b>${cpa!=null?R(cpa):'—'}</b><small>meta até ${R(c.cpa_meta)}</small></div>
@@ -259,6 +291,7 @@ function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-n
     <div class="trilho"><i style="width:${cpa!=null?Math.min(100,cpa/(c.cpa_meta*2)*100):0}%;background:var(--${stCPA(cpa)==='nd'?'line':stCPA(cpa)})"></i><span class="alvo" style="left:50%"></span></div><div class="trilho-leg"><span>R$ 0</span><span>meta ${R(c.cpa_meta)}</span><span>${R(c.cpa_meta*2)}</span></div></div>
   </div></section>
   <section><h2>Para onde vai o dinheiro</h2><p class="sub">Do faturamento bruto ao lucro${periodo==='mes'?' · inclui o investimento de outubro da Black':''}</p>${cascataHTML(g,m.gasto)}</section>
+  ${lucroFunis(ini,fim)}
   ${cards?`<section><h2>Funis num olhar</h2><p class="sub">Barra vermelha = onde a pessoa mais desiste</p><div class="funis">${cards}</div></section>`:''}
   <section><h2>O que está bom e o que está ruim</h2><p class="sub">${nomeP[periodo]}</p><div class="veredito">
    <div class="vbox ok"><h3>Bom</h3><ul>${bom.map(x=>`<li>${x}</li>`).join('')||'<li>Nada na meta no período.</li>'}</ul></div>
