@@ -133,6 +133,24 @@
     [
      "BLACK"
     ]
+   ],
+   [
+    "topo",
+    "Topo · seguidores",
+    "perfil",
+    [
+     "SEGUIDORES"
+    ]
+   ],
+   [
+    "ssd",
+    "Secar sem Disciplina · venda",
+    "venda",
+    [
+     "[VENDAS]",
+     "QUIZ",
+     "COMPRA"
+    ]
    ]
   ]
  },
@@ -167,7 +185,8 @@
     [
      "SOCIAL MÍDIA",
      "SOCIAL MIDIA",
-     "SMIA"
+     "SMIA",
+     "SMI-"
     ]
    ],
    [
@@ -176,7 +195,8 @@
     "venda",
     [
      "RASTREIO",
-     "RP |"
+     "RP |",
+     "RP-"
     ]
    ],
    [
