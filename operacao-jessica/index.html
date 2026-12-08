@@ -252,7 +252,9 @@ function leituras(ini,fim){const m=meta('pagina',ini,fim),gasto=m.gasto;
   const V=(D.greenn_vendas||[]).filter(v=>v.d>=ini&&v.d<=fim),gt=greenn(null,ini,fim),tx=gt.bruto?gt.liquido/gt.bruto:0.947;
   const liq=v=>v.liq!=null?v.liq:v.bruto*tx,soma=a=>({n:a.length,b:a.reduce((s,v)=>s+v.bruto,0),l:a.reduce((s,v)=>s+liq(v),0),as:a.filter(v=>v.prod!=='206775').length,un:a.filter(v=>v.prod==='206775').length});
   const diasP=new Set(D.meta.filter(x=>x.f==='pagina'&&x.gasto>0).map(x=>x.d)),diasBlack=new Set(D.greenn.filter(x=>x.f==='black'&&x.pagas>0).map(x=>x.d));
-  const r1=soma(V.filter(v=>v.origem==='anuncio_pagina'));
+  /* regra da Delaine (08/12/2026): venda de R$ 397 sem UTM (e sem UTM de orgânico) conta como página de vendas */
+  const ehPagina=v=>v.origem==='anuncio_pagina'||(+v.bruto===397&&v.origem==='sem_utm');
+  const r1=soma(V.filter(ehPagina));
   const r3=soma(V.filter(v=>NOVO_CHECKOUT.includes(v.prod)&&!/BLACK|EXCE/i.test(v.oferta)&&!/anuncio_(quiz|black)/.test(v.origem)&&diasP.has(v.d)));
   let n2=0,b2=0,fora=0;D.meta.filter(x=>x.f==='pagina'&&dMeta(x)>=ini&&dMeta(x)<=fim).forEach(x=>{n2+=x.compras||0;b2+=x.valor||0;
     if(diasBlack.has(x.d)){fora+=x.assin||0}else{n2+=x.assin||0;b2+=x.v_assin||0}});
@@ -262,7 +264,7 @@ function testePagina(ini,fim){const c=D.config,L_=leituras(ini,fim),{gasto,fora,
   const card=(t,r,sub)=>{const lucro=r.l-r.b*c.imposto-gasto,cpa=r.n?gasto/r.n:null;return`<div class="big ${lucro>=0?'ok':'bad'}"><span>${t}</span><b>${R(lucro)}</b><small>${N(r.n)} venda(s) · bruto ${R(r.b)} · CPA ${cpa?R(cpa):'—'}</small><small>${sub}</small></div>`};
   return`<section><h2>O teste da página dá lucro?</h2><p class="sub">A mesma verba (${R(gasto)} com imposto) lida de três jeitos · lucro = líquido − imposto 6% − anúncio</p>
   <div class="big4" style="grid-template-columns:repeat(3,1fr)">
-   ${card('Só clique no anúncio (Greenn)',r1,'vendas com a UTM do anúncio da página: o mínimo garantido')}
+   ${card('Só clique no anúncio (Greenn)',r1,'vendas com a UTM do anúncio da página + as de R$ 397 sem UTM')}
    ${card('Checkout novo no período (Greenn)',r3,'vendas não Black no checkout novo nos dias com anúncio da página, menos quiz e exceção manual (inclui bio e sem UTM)')}
    ${card('Gerenciador',r2,`compras + assinaturas das campanhas da página${fora?`, sem ${N(fora)} assinatura(s) de dias com venda da Black`:''}`)}
   </div><p class="sub" style="margin-top:12px">A verdade fica entre a primeira e a última leitura. A primeira só conta quem clicou e comprou na hora. A última conta também quem viu o anúncio e comprou depois pela bio ou por link direto.</p></section>`}
@@ -278,12 +280,12 @@ function lucroFunis(ini,fim){const c=D.config,L=x=>x.liquido_dn/c.parte_dn-x.bru
   const resto={n:gp.pagas-LT.r1.n-LT.rq.n,b:gp.bruto-LT.r1.b-LT.rq.b,l:gp.liquido-LT.r1.l-LT.rq.l,as:cp.as-LT.r1.as-LT.rq.as,un:cp.un-LT.r1.un-LT.rq.un};
   const linhas=[lin('Black',mb.gasto,gb.pagas,gb.bruto,gb.liq_imp-mb.gasto,'',mb,cb),
     lin('Perpétuo (página + quiz)',ip,gp.pagas,gp.bruto,gp.liq_imp-ip,'',{compras:px,valor:mp.valor+mq.valor,assin:mp.assin+mq.assin,compras_so:mp.compras_so+mq.compras_so},cp),
-    gp.pagas?sb('Página de vendas · vendas com a UTM do anúncio da página',mp,LT.r1)+sb('Quiz · vendas com a UTM do quiz',mq,LT.rq)+sb('Sem anúncio · bio, renovações, produto antigo',null,resto):'',
+    gp.pagas?sb('Página de vendas · UTM da página + R$ 397 sem UTM',mp,LT.r1)+sb('Quiz · vendas com a UTM do quiz',mq,LT.rq)+sb('Sem anúncio · bio, renovações, produto antigo',null,resto):'',
     outros>0.5?lin('Outros anúncios (seguidores, distribuição)',outros,null,null,-outros):'',
     lin('Total',mt.gasto,gt.pagas,gt.bruto,gt.liq_imp-mt.gasto,'tot',mt,ct)].join('');
   const P_={};D.greenn.filter(x=>x.d>=ini&&x.d<=fim&&x.f!=='black').forEach(x=>{const k=plano(x.oferta),t=P_[k]=P_[k]||{pagas:0,bruto:0,liquido_dn:0,aguardando:0,estornos:0};for(const q in t)t[q]+=x[q]||0});
   const pl=Object.entries(P_).sort((a,b)=>b[1].bruto-a[1].bruto);
-  return`<section><h2>Lucro por funil</h2><p class="sub">Lucro = líquido da Greenn − imposto 6% − anúncio com imposto do Meta${periodo==='mes'?' · a Black inclui o investimento de outubro':''}. Cada venda vai para o funil pela UTM: a página conta só as vendas com a UTM do anúncio da página, o quiz só as com a UTM do quiz, e bio, sem UTM e renovações ficam em "sem anúncio" (correção de 08/12/2026: antes a página somava também bio e sem UTM dos dias em que o anúncio rodou).</p>
+  return`<section><h2>Lucro por funil</h2><p class="sub">Lucro = líquido da Greenn − imposto 6% − anúncio com imposto do Meta${periodo==='mes'?' · a Black inclui o investimento de outubro':''}. Cada venda vai para o funil pela UTM: a página conta as vendas com a UTM do anúncio da página mais as de R$ 397 sem UTM, o quiz só as com a UTM do quiz, e bio, sem UTM e renovações ficam em "sem anúncio" (correção de 08/12/2026: antes a página somava também bio e sem UTM dos dias em que o anúncio rodou).</p>
   <div class="scroll"><table class="lf"><tr><th>Funil</th><th>Investido</th><th>Vendas Greenn</th><th>Assinatura · único</th><th>Gerenciador (compra + assinatura)</th><th>Bruto</th><th>Lucro</th></tr>${linhas}</table></div><p class="sub" style="margin-top:10px">Gerenciador = compras + assinaturas: a Greenn manda Assinatura no produto de assinatura (inclui a Black) e Compra no pagamento único. O Meta conta quem clicou ou viu o anúncio até 7 dias antes, por isso marca vendas que na Greenn chegaram pela bio ou sem UTM.</p>${contaJess(ini,fim)}</section>
   ${pl.length?`<section><h2>Perpétuo por plano · assinaturas</h2><p class="sub">Lucro antes do anúncio (a Greenn não diz de qual anúncio veio cada venda) · Black fica de fora</p>
   <div class="scroll"><table class="lf"><tr><th>Plano</th><th>Vendas</th><th>Bruto</th><th>Lucro antes do anúncio</th><th>Pendentes</th></tr>
