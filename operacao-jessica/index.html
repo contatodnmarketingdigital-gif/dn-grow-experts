@@ -171,12 +171,12 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
   <nav id="nav">
     <a href="#geral" data-v="geral">Visão geral</a>
     <a href="#pagina" data-v="pagina">Página de vendas</a>
-    <a href="#quiz" data-v="quiz">Quiz</a>
+    <a href="#desafio" data-v="desafio">Desafio</a>
     <a href="#campanhas" data-v="campanhas">Campanhas</a>
     <a href="#criativos" data-v="criativos">Criativos</a>
     <a href="#organico" data-v="organico">Orgânico</a>
-    <a href="#black" data-v="black">Black</a>
     <a href="#dias" data-v="dias">Dia a dia</a>
+    <a href="#novembro" data-v="novembro">Novembro (arquivo)</a>
   </nav>
 </div></div>
 
@@ -191,8 +191,8 @@ const br=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'—';
 const addD=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 let D,periodo='mes';
 try{const p=localStorage.getItem('jess-periodo');if(p)periodo=p}catch(e){}
-const nomeP={hoje:'Hoje','7d':'Últimos 7 dias',mes:'Mês',ant:'Mês passado'};
-function faixa(p){const h=D.hoje;if(p==='hoje')return[h,h];if(p==='ant'){const i=new Date(h.slice(0,8)+'01T12:00:00Z');i.setUTCMonth(i.getUTCMonth()-1);const a=i.toISOString().slice(0,10);return[a,addD(h.slice(0,8)+'01',-1)]}if(p==='7d')return[addD(h,-6),h];return[h.slice(0,8)+'01',h]}
+const nomeP={hoje:'Hoje','7d':'Últimos 7 dias',mes:'Mês',ant:'Mês passado',nov:'Novembro 2026'};
+function faixa(p){const h=D.hoje;if(p==='nov')return['2026-11-01','2026-11-30'];if(p==='hoje')return[h,h];if(p==='ant'){const i=new Date(h.slice(0,8)+'01T12:00:00Z');i.setUTCMonth(i.getUTCMonth()-1);const a=i.toISOString().slice(0,10);return[a,addD(h.slice(0,8)+'01',-1)]}if(p==='7d')return[addD(h,-6),h];return[h.slice(0,8)+'01',h]}
 /* o investimento de outubro (captação da Black, 22 a 31/10) conta em 01/11, para fechar o ciclo da Black dentro de novembro */
 const IMP=1.1383; /* imposto do Meta por dentro (ISS 2,9% + PIS 1,65% + COFINS 7,6%), tirado das notas fiscais do Meta em 04/11/2026 */
 const dMeta=x=>x.d<'2026-11-01'?'2026-11-01':x.d;
@@ -247,7 +247,7 @@ function contaJess(ini,fim){const x=CONTA_JESS[fim.slice(0,7)];if(periodo!=='mes
   return`<div class="aviso" style="margin-top:14px"><b>Confere com a conta da Jéssica:</b> as ${N(x.trans)} transações do mês são ${N(g.pagas)} pagas, ${N(g.aguardando)} aguardando ou não pagas e ${N(g.estornos)} estornos. Os ${R2(x.parte)} são a parte dela (60%) nas vendas pagas. Somando a parte da DN, o líquido real é <b>${R(g.liquido)}</b> e o bruto, <b>${R(g.bruto)}</b>. ${x.antigo}.</div>`}
 
 /* Investimento de outubro no fechamento de novembro: a captação da Black foi em outubro e o carrinho abriu em 04/11 */
-function outubro(ini){if(periodo!=='mes'||ini!=='2026-11-01')return'';const g={};let t=0;
+function outubro(ini){if((periodo!=='mes'&&periodo!=='nov')||ini!=='2026-11-01')return'';const g={};let t=0;
   D.meta.filter(x=>x.d<'2026-11-01'&&x.gasto>0).forEach(x=>{g[x.c]=(g[x.c]||0)+x.gasto;t+=x.gasto});if(!t)return'';
   const ds=D.meta.filter(x=>x.d<'2026-11-01'&&x.gasto>0).map(x=>x.d).sort();
   return`<section><h2>Investimento de outubro neste fechamento</h2><p class="sub">A captação da Black foi de ${br(ds[0])} a ${br(ds[ds.length-1])} e o carrinho abriu em 04/11, por isso esse valor entra no mês de novembro (já está somado no investido e no lucro acima)</p>
@@ -263,7 +263,7 @@ function leituras(ini,fim){const m=meta('pagina',ini,fim),gasto=m.gasto;
   const diasP=new Set(D.meta.filter(x=>x.f==='pagina'&&x.gasto>0).map(x=>x.d)),diasBlack=new Set(D.greenn.filter(x=>x.f==='black'&&x.pagas>0).map(x=>x.d));
   /* regra da Delaine (08/12/2026): venda de R$ 397 sem UTM (e sem UTM de orgânico) conta como página de vendas */
   /* regra da Delaine (09/12/2026): toda venda do perpétuo desde 09/11 (bio, sem UTM, assinaturas) conta para a página de vendas, menos as com a UTM do quiz; a oferta Black fica na Black */
-  const ehPagina=v=>v.d>='2026-11-09'&&!/BLACK/i.test(v.oferta)&&v.origem!=='anuncio_quiz';
+  const ehPagina=v=>v.d>='2026-11-09'&&!/BLACK|DESAFIO/i.test(v.oferta)&&v.origem!=='anuncio_quiz';
   const r1=soma(V.filter(ehPagina));
   const r3=soma(V.filter(v=>NOVO_CHECKOUT.includes(v.prod)&&!/BLACK|EXCE/i.test(v.oferta)&&!/anuncio_(quiz|black)/.test(v.origem)&&diasP.has(v.d)));
   let n2=0,b2=0,fora=0;D.meta.filter(x=>x.f==='pagina'&&dMeta(x)>=ini&&dMeta(x)<=fim).forEach(x=>{n2+=x.compras||0;b2+=x.valor||0;
@@ -295,7 +295,7 @@ function lucroFunis(ini,fim){const c=D.config,L=x=>x.liquido_dn/c.parte_dn-x.bru
     lin('Total',mt.gasto,gt.pagas,gt.bruto,gt.liq_imp-mt.gasto,'tot',mt,ct)].join('');
   const P_={};D.greenn.filter(x=>x.d>=ini&&x.d<=fim&&x.f!=='black').forEach(x=>{const k=plano(x.oferta),t=P_[k]=P_[k]||{pagas:0,bruto:0,liquido_dn:0,aguardando:0,estornos:0};for(const q in t)t[q]+=x[q]||0});
   const pl=Object.entries(P_).sort((a,b)=>b[1].bruto-a[1].bruto);
-  return`<section><h2>Lucro por funil</h2><p class="sub">Lucro = líquido da Greenn − imposto 6% − anúncio com imposto do Meta${periodo==='mes'?' · a Black inclui o investimento de outubro':''}. Cada venda vai para o funil pela UTM: a página conta todas as vendas do perpétuo desde 09/11 (inclusive bio, sem UTM e assinaturas), menos as do quiz; a oferta Black fica toda na Black, o quiz só as com a UTM do quiz, e bio, sem UTM e renovações ficam em "sem anúncio" (correção de 08/12/2026: antes a página somava também bio e sem UTM dos dias em que o anúncio rodou).</p>
+  return`<section><h2>Lucro por funil</h2><p class="sub">Lucro = líquido da Greenn − imposto 6% − anúncio com imposto do Meta${periodo==='nov'?' · a Black inclui o investimento de outubro':''}. Cada venda vai para o funil pela UTM: a página conta todas as vendas do perpétuo desde 09/11 (inclusive bio, sem UTM e assinaturas), menos as do quiz; a oferta Black fica toda na Black, o quiz só as com a UTM do quiz, e bio, sem UTM e renovações ficam em "sem anúncio" (correção de 08/12/2026: antes a página somava também bio e sem UTM dos dias em que o anúncio rodou).</p>
   <div class="scroll"><table class="lf"><tr><th>Funil</th><th>Investido</th><th>Vendas Greenn</th><th>Assinatura · único</th><th>Gerenciador (compra + assinatura)</th><th>Bruto</th><th>Lucro</th></tr>${linhas}</table></div><p class="sub" style="margin-top:10px">Gerenciador = compras + assinaturas: a Greenn manda Assinatura no produto de assinatura (inclui a Black) e Compra no pagamento único. O Meta conta quem clicou ou viu o anúncio até 7 dias antes, por isso marca vendas que na Greenn chegaram pela bio ou sem UTM.</p>${contaJess(ini,fim)}</section>
   ${pl.length?`<section><h2>Perpétuo por plano · assinaturas</h2><p class="sub">Lucro antes do anúncio (a Greenn não diz de qual anúncio veio cada venda) · Black fica de fora</p>
   <div class="scroll"><table class="lf"><tr><th>Plano</th><th>Vendas</th><th>Bruto</th><th>Lucro antes do anúncio</th><th>Pendentes</th></tr>
@@ -304,14 +304,15 @@ function lucroFunis(ini,fim){const c=D.config,L=x=>x.liquido_dn/c.parte_dn-x.bru
 /* O que testamos: lucro e retorno de cada estratégia (pedido da Delaine, 09/12/2026) */
 function metaNome(rx,ini,fim){return D.meta.filter(x=>{const d=dMeta(x);return d>=ini&&d<=fim&&rx.test(x.c)}).reduce((s,x)=>s+x.gasto,0)*IMP}
 function oQueTestamos(ini,fim){const c=D.config,LT=leituras(ini,fim);
-  const gb=greenn('black',ini,fim),mb=meta('black',ini,fim),mp=meta('pagina',ini,fim),md=meta('distribuicao',ini,fim);
+  const gb=greenn('black',ini,fim),mb=meta('black',ini,fim),mp=meta('pagina',ini,fim),md=meta('distribuicao',ini,fim),mdz=meta('desafio',ini,fim),gdz=greenn('desafio',ini,fim);
   const qe=metaNome(/QUIZ/i,ini,fim)-metaNome(/QUIZ CONVERSA/i,ini,fim),qc=metaNome(/QUIZ CONVERSA/i,ini,fim);
   const lq=r=>r.l-r.b*c.imposto;
   const E=[
     {n:'Black',sub:'lançamento em grupo',inv:mb.gasto,v:gb.pagas,b:gb.bruto,l:gb.liq_imp-mb.gasto},
     {n:'Página de vendas direta',sub:'anúncio → página, bio e assinaturas',inv:mp.gasto,v:LT.r1.n,b:LT.r1.b,l:lq(LT.r1)-mp.gasto},
-    {n:'Quiz em etapas',sub:'anúncio → quiz → oferta',inv:qe,v:LT.rq.n,b:LT.rq.b,l:lq(LT.rq)-qe},
+    {n:'Quiz em etapas',sub:(periodo==='nov'?'':'encerrado · ')+'anúncio → quiz → oferta',inv:qe,v:LT.rq.n,b:LT.rq.b,l:lq(LT.rq)-qe},
     {n:'Quiz em conversa',sub:'anúncio → quiz em chat',inv:qc,v:0,b:0,l:-qc},
+    {n:'Desafio 7 Dias',sub:'R$ 19,90 → upsell do anual',inv:mdz.gasto,v:gdz.pagas,b:gdz.bruto,l:gdz.liq_imp-mdz.gasto},
   ].filter(e=>e.inv>0.5||e.v>0);
   if(!E.length&&!md.gasto)return'';
   const card=e=>{const r=e.inv?e.b/e.inv:null,st=r==null?'ok':r>=2?'ok':r>=1?'warn':'bad',cpa=e.v?e.inv/e.v:null;
@@ -319,7 +320,7 @@ function oQueTestamos(ini,fim){const c=D.config,LT=leituras(ini,fim);
      <div class="ret">${r==null?'—':r.toLocaleString('pt-BR',{maximumFractionDigits:1})+'x'} <small>de retorno</small></div>
      <dl><dt>Investido</dt><dd>${R(e.inv)}</dd><dt>Vendas</dt><dd>${N(e.v)}</dd><dt>Faturado</dt><dd>${R(e.b)}</dd><dt>Custo por venda</dt><dd>${cpa?R(cpa):'—'}</dd></dl>
      <div class="lu"><span>Lucro</span><b class="${e.l>=0?'pos':'neg'}">${R(e.l)}</b></div></div>`};
-  const seg=md.gasto>0.5?`<div class="estc"><h3><span>Campanha de seguidores<br><small style="font:500 11px var(--body);color:var(--muted)">alcance e audiência</small></span><span class="selo nd">audiência</span></h3>
+  const seg=md.gasto>0.5?`<div class="estc"><h3><span>Distribuição · seguidores<br><small style="font:500 11px var(--body);color:var(--muted)">alcance e audiência</small></span><span class="selo nd">audiência</span></h3>
      <div class="ret">${R(md.gasto)} <small>investidos</small></div><dl><dt>Objetivo</dt><dd>seguidores novos</dd><dt>Venda direta</dt><dd>não se aplica</dd></dl>
      <div class="lu"><span>Custo</span><b class="neg">${R(-md.gasto)}</b></div></div>`:'';
   return`<section><h2>O que testamos · lucro e retorno por estratégia</h2><p class="sub">${nomeP[periodo]} · retorno = faturamento ÷ investido com imposto · lucro = líquido da Greenn − imposto 6% − anúncio · a página conta todo o perpétuo, menos as vendas com UTM do quiz; o quiz em etapas recebe as vendas com UTM do quiz</p>
@@ -346,7 +347,7 @@ function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-n
   if(g.pagas&&pix/g.pagas<0.7)ruim.push(`O pixel só enxerga ${P(pix,g.pagas)} das vendas: o Meta otimiza no escuro`);
   const pmax=Math.max(1,g.pagas,pix);
   return`${!ok?`<div class="aviso">⚠️ Vendas da Greenn lidas até <b>${br(D.greenn_ate)}</b>. Depois disso o número de vendas fica abaixo do real até a próxima leitura. O pixel marcou ${N(pix)} compra(s) no período.</div>`:''}
-  <section><h2>${nomeP[periodo]} · ${br(ini)}${ini!==fim?' a '+br(fim):''}</h2><p class="sub">Vendas reais pela Greenn · investimento pelo Meta Ads${periodo==='mes'?' (com a captação da Black de outubro)':''}</p>
+  <section><h2>${nomeP[periodo]} · ${br(ini)}${ini!==fim?' a '+br(fim):''}</h2><p class="sub">Vendas reais pela Greenn · investimento pelo Meta Ads${periodo==='nov'?' (com a captação da Black de outubro)':''}</p>
   <div class="big5">
    <div class="big"><span>Faturamento bruto</span><b>${R(g.bruto)}</b><small>líquido ${R(g.liquido)} · com imposto ${R(g.liq_imp)}</small></div>
    <div class="big"><span>Investido com imposto</span><b>${R(m.gasto)}</b><small>Gerenciador ${R(m.gasto_g)} + 13,83% do Meta</small></div>
@@ -362,7 +363,7 @@ function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-n
    <div><div class="meta-l"><span>CPA real (quanto menor, melhor)</span><b>${cpa!=null?R(cpa):'—'} de até ${R(c.cpa_meta)}</b></div>
     <div class="trilho"><i style="width:${cpa!=null?Math.min(100,cpa/(c.cpa_meta*2)*100):0}%;background:var(--${stCPA(cpa)==='nd'?'line':stCPA(cpa)})"></i><span class="alvo" style="left:50%"></span></div><div class="trilho-leg"><span>R$ 0</span><span>meta ${R(c.cpa_meta)}</span><span>${R(c.cpa_meta*2)}</span></div></div>
   </div></section>
-  <section><h2>Para onde vai o dinheiro</h2><p class="sub">Do faturamento bruto ao lucro${periodo==='mes'?' · inclui o investimento de outubro da Black':''}</p>${cascataHTML(g,m.gasto)}</section>
+  <section><h2>Para onde vai o dinheiro</h2><p class="sub">Do faturamento bruto ao lucro${periodo==='nov'?' · inclui o investimento de outubro da Black':''}</p>${cascataHTML(g,m.gasto)}</section>
   ${outubro(ini)}
   ${lucroFunis(ini,fim)}
   ${cards?`<section><h2>Funis num olhar</h2><p class="sub">Barra vermelha = onde a pessoa mais desiste</p><div class="funis">${cards}</div></section>`:''}
@@ -506,7 +507,7 @@ const okp=(v,r)=>v==null?'':v>=r?'ok':'bad';
 const okMenor=(v,r)=>v==null?'':v<=r?'ok':'bad';
 const MT={ctr:'meta ≥ 1%',hook:'meta ≥ 25%',connect:'meta ≥ 70%',pag:'meta ≥ 20%',chk:'meta ≥ 20%'};
 const met=(n,v,cl,meta)=>`<div class="${cl||''}"><span>${n}</span><b>${v}</b>${meta?`<small class="mt">${meta}</small>`:''}</div>`;
-const filtrosCr={venda:['Venda (página + quiz)',c=>c.f==='pagina'||c.f==='quiz'],pagina:['Página de vendas',c=>c.f==='pagina'],quiz:['Quiz',c=>c.f==='quiz'],black:['Black (lead)',c=>c.f==='black'],distribuicao:['Seguidores',c=>c.f==='distribuicao']};
+const filtrosCr={venda:['Página de vendas',c=>c.f==='pagina'],desafio:['Desafio',c=>c.f==='desafio'],distribuicao:['Distribuição',c=>c.f==='distribuicao'],quiz:['Quiz (nov)',c=>c.f==='quiz'],black:['Black (nov)',c=>c.f==='black']};
 function cardCr(t,marca){const x=taxas(t),lead=t.f==='black'&&!t.compras,img=A.imgs[t.img];
   const custo=lead?['CPL',x.cpl,null]:['CPA',x.cpa,stCPA(x.cpa)];
   return`<div class="cr ${marca||''}"><a class="fig" href="${t.link||'#'}" target="_blank" rel="noopener" title="Ver o anúncio">${img?`<img src="${img}" alt="${String(t.k).replace(/"/g,'')}" loading="lazy">`:''}
@@ -543,11 +544,25 @@ function vCampanhas(){if(!A)return`<section><p class="sub">Carregando as campanh
   <section><h2>${luz('ok')}Campanhas ativas · ${at.length}</h2><p class="sub">${nomeP[periodo]} · ordenadas pelo investimento${semGasto.length?` · mais ${semGasto.length} ativa(s) sem gasto no período`:''}</p><div class="lista">${at.map(cardCamp).join('')||'<p class="sub">Nenhuma com gasto no período.</p>'}</div></section>
   <section><h2>${luz('nd')}Campanhas pausadas · ${pa.length}</h2><p class="sub">${nomeP[periodo]} · com gasto no período</p><div class="lista">${pa.map(cardCamp).join('')||'<p class="sub">Nenhuma.</p>'}</div></section>`}
 
-const views={criativos:vCriativos,campanhas:vCampanhas,geral:vGeral,pagina:vPagina,quiz:vQuiz,organico:vOrganico,black:vBlack,dias:vDias};
+
+function vDesafio(){const[ini,fim]=faixa(periodo),m=meta('desafio',ini,fim),g=greenn('desafio',ini,fim),cpa=g.pagas?m.gasto/g.pagas:null,meta10=10;
+  const st=cpa==null?'nd':cpa<=meta10?'ok':cpa<=meta10*2?'warn':'bad';
+  return`<section><h2>Desafio 7 Dias · ${nomeP[periodo]}</h2><p class="sub">Produto de entrada de R$ 19,90 com upsell do plano anual · meta de custo por venda: R$ ${meta10} com imposto</p>
+  <div class="big4"><div class="big"><span>Investido c/ imposto</span><b>${R(m.gasto)}</b></div>
+  <div class="big ${g.pagas?'ok':''}"><span>Vendas do desafio</span><b>${N(g.pagas)}</b><small>${R(g.bruto)} faturados</small></div>
+  <div class="big ${st}"><span>Custo por venda</span><b>${cpa!=null?R2(cpa):'—'}</b><small>meta até R$ ${meta10}</small></div>
+  <div class="big"><span>Retorno</span><b>${m.gasto?(g.bruto/m.gasto).toLocaleString('pt-BR',{maximumFractionDigits:1})+'x':'—'}</b><small>faturamento ÷ investido</small></div></div>
+  <p class="nota">O número que decide se o desafio fica é quantas pessoas compram o anual depois. Ele entra aqui assim que a venda do upsell aparecer na Greenn.</p></section>
+  <section><h2>Campanhas do desafio</h2>${tabelaCamp('desafio',ini,fim)}</section>`}
+function vNovembro(){const ant=periodo;periodo='nov';let h='';
+  try{h=`<div class="aviso">Arquivo de novembro: Black, perpétuo e os testes do quiz, que foram encerrados. Os números de dezembro ficam nas outras abas.</div>`+vGeral()+vBlack()+vQuiz()}finally{periodo=ant}
+  return h}
+
+const views={criativos:vCriativos,campanhas:vCampanhas,geral:vGeral,pagina:vPagina,desafio:vDesafio,quiz:vQuiz,organico:vOrganico,black:vBlack,dias:vDias,novembro:vNovembro};
 function render(){let v=(location.hash||'#geral').slice(1);if(!views[v])v='geral';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  const temP=['geral','pagina','quiz','criativos','campanhas'].includes(v);
-  document.getElementById('sel').innerHTML=temP?`<div class="periodos" role="tablist">${['hoje','7d','mes','ant'].map(p=>`<button role="tab" aria-selected="${p===periodo}" class="${p===periodo?'on':''}" data-p="${p}">${nomeP[p]}</button>`).join('')}</div>`:'';
+  const temP=['geral','pagina','desafio','criativos','campanhas'].includes(v);if(periodo==='ant'||periodo==='nov')periodo='mes';
+  document.getElementById('sel').innerHTML=temP?`<div class="periodos" role="tablist">${['hoje','7d','mes'].map(p=>`<button role="tab" aria-selected="${p===periodo}" class="${p===periodo?'on':''}" data-p="${p}">${nomeP[p]}</button>`).join('')}</div>`:'';
   document.getElementById('app').innerHTML=views[v]();
   document.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{filtroCr=b.dataset.fc;render()});
   document.querySelectorAll('.periodos button').forEach(b=>b.onclick=()=>{periodo=b.dataset.p;try{localStorage.setItem('jess-periodo',periodo)}catch(e){};render()})}
