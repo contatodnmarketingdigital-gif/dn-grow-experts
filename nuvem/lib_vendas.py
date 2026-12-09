@@ -85,8 +85,29 @@ def normalizar_asaas(ev):
     return {"id": str(p.get("id") or ev["recebido"]), "dia": dia, "produto": prod, "plataforma": "asaas",
             "produto_voomp": str(p.get("description") or ""), "status": e.lower(), "aprovada": et == "paga", "estorno": et == "estorno",
             "etapa": et, "motivo": "", "valor": round(numero(p.get("value")), 2), "metodo": str(p.get("billingType") or ""),
-            "utm_campaign": "", "utm_content": "", "src": "", "parcela": int(numero(p.get("installmentNumber"))) or None,
+            "utm_campaign": "", "utm_content": "", "src": "", "utm_source": "", "utm_medium": "", "oferta": "", "parcela": int(numero(p.get("installmentNumber"))) or None,
             "liquido": numero(p.get("netValue")), "recebido": ev["recebido"]}
+
+
+# Origem da venda (07/12/2026). Links do orgânico seguem o padrão da página da bio (lp.brainproacademy.com/links):
+#   utm_source=ig & utm_medium=social & utm_campaign=<links|stories|direct|post> & utm_content=<detalhe>
+# OFERTAS_ORGANICO: ofertas da Voomp criadas só para o orgânico (a Voomp não manda UTM no aviso de venda). Chave = id da oferta.
+OFERTAS_ORGANICO = {}
+
+
+def origem(v):
+    """'orgânico · bio' | 'orgânico · stories' | 'orgânico · direct' | 'orgânico · outro' | 'anúncio' | 'sem origem'."""
+    so = (v.get("utm_source") or v.get("src") or "").lower(); me = (v.get("utm_medium") or "").lower()
+    ca = (v.get("utm_campaign") or "").lower(); co = (v.get("utm_content") or "").lower()
+    if str(v.get("oferta") or "") in OFERTAS_ORGANICO:
+        return "orgânico · " + OFERTAS_ORGANICO[str(v["oferta"])]
+    if "link_in_bio" in co or ca == "links":
+        return "orgânico · bio"
+    if so in ("ig", "instagram") and (me in ("social", "organico", "orgânico", "") or ca in ("stories", "direct", "post")):
+        return "orgânico · " + (ca if ca in ("stories", "direct") else "outro")
+    if ca or co or so:
+        return "anúncio"
+    return "sem origem"
 
 
 def normalizar(ev):
@@ -124,6 +145,9 @@ def normalizar(ev):
         "utm_campaign": str(pegar(f, "utm_campaign") or ""),
         "utm_content": str(pegar(f, "utm_content") or ""),
         "src": str(pegar(f, "src", "sck", "utm_source") or ""),
+        "utm_source": str(pegar(f, "utm_source") or ""),
+        "utm_medium": str(pegar(f, "utm_medium") or ""),
+        "oferta": str(pegar(f, "sale.offer_id", "offer.id", "offer_id") or ""),
         "parcela": int(numero(pegar(f, "sale.current_charge", "currentsale.current_charge", "current_charge"))) or None,   # Voomp: 1 = venda nova
         "liquido": numero(pegar(f, "sale.seller_balance", "seller_balance", "liquid_total")),
         "recebido": ev["recebido"],
