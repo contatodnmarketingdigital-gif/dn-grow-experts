@@ -40,8 +40,17 @@ h2{font:800 17px/1.2 var(--display);margin:0 0 2px;text-wrap:balance}
 .sub{color:var(--muted);font-size:12.5px;margin:0 0 14px}
 /* números grandes */
 .big4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.big5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-@media (max-width:1000px){.big5{grid-template-columns:repeat(3,1fr)}}
+.big5{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.est{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.estc{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.estc.ok{border:2px solid var(--ok)}.estc.warn{border:2px solid var(--warn)}.estc.bad{border:2px solid var(--bad)}
+.estc h3{font:800 14px/1.25 var(--display);margin:0;display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+.estc .ret{font:900 30px/1 var(--display)}.estc.ok .ret{color:var(--ok)}.estc.warn .ret{color:var(--warn)}.estc.bad .ret{color:var(--bad)}
+.estc .ret small{font:600 11px var(--body);color:var(--muted)}
+.estc dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:12.5px}.estc dt{color:var(--muted)}.estc dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.estc .lu{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:6px}.estc .lu b{font:900 18px var(--display)}
+
+@media (max-width:1100px){.big5{grid-template-columns:repeat(3,1fr)}}
 .lf td.pos{color:var(--ok);font-weight:700}.lf td.neg{color:var(--bad);font-weight:700}.lf tr.sub td{color:var(--muted);font-size:12px}.lf tr.sub td:first-child{padding-left:22px}.lf tr.tot td{font-weight:800;border-top:2px solid var(--line)}
 .big{border-radius:14px;padding:16px;background:var(--soft);min-width:0;display:flex;flex-direction:column;gap:4px}
 .big span{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -292,6 +301,30 @@ function lucroFunis(ini,fim){const c=D.config,L=x=>x.liquido_dn/c.parte_dn-x.bru
   <div class="scroll"><table class="lf"><tr><th>Plano</th><th>Vendas</th><th>Bruto</th><th>Lucro antes do anúncio</th><th>Pendentes</th></tr>
   ${pl.map(([n,t])=>`<tr><td>${n}</td><td>${N(t.pagas)}</td><td>${R(t.bruto)}</td><td class="${cls(L(t))}">${R(L(t))}</td><td>${t.aguardando||t.estornos?[t.aguardando?N(t.aguardando)+' aguardando':'',t.estornos?N(t.estornos)+' estorno(s)':''].filter(Boolean).join(' · '):'—'}</td></tr>`).join('')}</table></div></section>`:''}`}
 
+/* O que testamos: lucro e retorno de cada estratégia (pedido da Delaine, 09/12/2026) */
+function metaNome(rx,ini,fim){return D.meta.filter(x=>{const d=dMeta(x);return d>=ini&&d<=fim&&rx.test(x.c)}).reduce((s,x)=>s+x.gasto,0)*IMP}
+function oQueTestamos(ini,fim){const c=D.config,LT=leituras(ini,fim);
+  const gb=greenn('black',ini,fim),mb=meta('black',ini,fim),mp=meta('pagina',ini,fim),md=meta('distribuicao',ini,fim);
+  const qe=metaNome(/QUIZ/i,ini,fim)-metaNome(/QUIZ CONVERSA/i,ini,fim),qc=metaNome(/QUIZ CONVERSA/i,ini,fim);
+  const lq=r=>r.l-r.b*c.imposto;
+  const E=[
+    {n:'Black',sub:'lançamento em grupo',inv:mb.gasto,v:gb.pagas,b:gb.bruto,l:gb.liq_imp-mb.gasto},
+    {n:'Página de vendas direta',sub:'anúncio → página, bio e assinaturas',inv:mp.gasto,v:LT.r1.n,b:LT.r1.b,l:lq(LT.r1)-mp.gasto},
+    {n:'Quiz em etapas',sub:'anúncio → quiz → oferta',inv:qe,v:LT.rq.n,b:LT.rq.b,l:lq(LT.rq)-qe},
+    {n:'Quiz em conversa',sub:'anúncio → quiz em chat',inv:qc,v:0,b:0,l:-qc},
+  ].filter(e=>e.inv>0.5||e.v>0);
+  if(!E.length&&!md.gasto)return'';
+  const card=e=>{const r=e.inv?e.b/e.inv:null,st=r==null?'ok':r>=2?'ok':r>=1?'warn':'bad',cpa=e.v?e.inv/e.v:null;
+    return`<div class="estc ${st}"><h3><span>${e.n}<br><small style="font:500 11px var(--body);color:var(--muted)">${e.sub}</small></span>${selo(st==='ok'?'ok':st==='warn'?'warn':'bad').replace(/dentro da meta|atenção|fora da meta/,st==='ok'?'deu retorno':st==='warn'?'empatou':'prejuízo')}</h3>
+     <div class="ret">${r==null?'—':r.toLocaleString('pt-BR',{maximumFractionDigits:1})+'x'} <small>de retorno</small></div>
+     <dl><dt>Investido</dt><dd>${R(e.inv)}</dd><dt>Vendas</dt><dd>${N(e.v)}</dd><dt>Faturado</dt><dd>${R(e.b)}</dd><dt>Custo por venda</dt><dd>${cpa?R(cpa):'—'}</dd></dl>
+     <div class="lu"><span>Lucro</span><b class="${e.l>=0?'pos':'neg'}">${R(e.l)}</b></div></div>`};
+  const seg=md.gasto>0.5?`<div class="estc"><h3><span>Campanha de seguidores<br><small style="font:500 11px var(--body);color:var(--muted)">alcance e audiência</small></span><span class="selo nd">audiência</span></h3>
+     <div class="ret">${R(md.gasto)} <small>investidos</small></div><dl><dt>Objetivo</dt><dd>seguidores novos</dd><dt>Venda direta</dt><dd>não se aplica</dd></dl>
+     <div class="lu"><span>Custo</span><b class="neg">${R(-md.gasto)}</b></div></div>`:'';
+  return`<section><h2>O que testamos · lucro e retorno por estratégia</h2><p class="sub">${nomeP[periodo]} · retorno = faturamento ÷ investido com imposto · lucro = líquido da Greenn − imposto 6% − anúncio · a página conta todo o perpétuo, menos as vendas com UTM do quiz; o quiz em etapas recebe as vendas com UTM do quiz</p>
+  <div class="est">${E.map(card).join('')}${seg}</div></section>`}
+
 function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-new Date(ini))/864e5)+1,c=D.config;
   const m=meta(null,ini,fim),g=greenn(null,ini,fim),pix=m.compras;
   const cpa=g.pagas?m.gasto/g.pagas:null,lucro=g.liq_imp-m.gasto,vdia=g.pagas/dias,ok=cobre(fim);
@@ -320,7 +353,9 @@ function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-n
    <div class="big ${sv}"><span>Vendas</span><b>${N(g.pagas)}</b><small>${vdia.toLocaleString('pt-BR',{maximumFractionDigits:1})} por dia · pixel ${N(pix)}</small></div>
    <div class="big ${stCPA(cpa)}"><span>CPA real</span><b>${cpa!=null?R(cpa):'—'}</b><small>meta até ${R(c.cpa_meta)}</small></div>
    <div class="big ${lucro>=0?'ok':'bad'}"><span>Lucro</span><b>${R(lucro)}</b><small>depois de taxa, imposto e anúncio</small></div>
+   <div class="big ${m.gasto?(g.bruto/m.gasto>=2?'ok':g.bruto/m.gasto>=1?'warn':'bad'):''}"><span>Retorno</span><b>${m.gasto?(g.bruto/m.gasto).toLocaleString('pt-BR',{maximumFractionDigits:1})+'x':'—'}</b><small>faturamento ÷ investido</small></div>
   </div></section>
+  ${oQueTestamos(ini,fim)}
   <section><h2>Metas</h2><p class="sub">A linha preta é a meta</p><div class="metas">
    <div><div class="meta-l"><span>Vendas por dia</span><b>${vdia.toLocaleString('pt-BR',{maximumFractionDigits:1})} de ${c.vendas_dia_meta}</b></div>
     <div class="trilho"><i style="width:${Math.min(100,vdia/(c.vendas_dia_meta*1.5)*100)}%;background:var(--${sv})"></i><span class="alvo" style="left:66.6%"></span></div><div class="trilho-leg"><span>0</span><span>meta ${c.vendas_dia_meta}</span><span>${c.vendas_dia_meta*1.5}</span></div></div>
