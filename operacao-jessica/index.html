@@ -305,7 +305,7 @@ function lucroFunis(ini,fim){const c=D.config,L=x=>x.liquido_dn/c.parte_dn-x.bru
 function metaNome(rx,ini,fim){return D.meta.filter(x=>{const d=dMeta(x);return d>=ini&&d<=fim&&rx.test(x.c)}).reduce((s,x)=>s+x.gasto,0)*IMP}
 function oQueTestamos(ini,fim){const c=D.config,LT=leituras(ini,fim);
   const gb=greenn('black',ini,fim),mb=meta('black',ini,fim),mp=meta('pagina',ini,fim),md=meta('distribuicao',ini,fim),mdz=meta('desafio',ini,fim),gdz=greenn('desafio',ini,fim);
-  const qe=metaNome(/QUIZ/i,ini,fim)-metaNome(/QUIZ CONVERSA/i,ini,fim),qc=metaNome(/QUIZ CONVERSA/i,ini,fim);
+  const qe=meta('quiz',ini,fim).gasto-metaNome(/QUIZ CONVERSA/i,ini,fim),qc=metaNome(/QUIZ CONVERSA/i,ini,fim);
   const lq=r=>r.l-r.b*c.imposto;
   const E=[
     {n:'Black',sub:'lançamento em grupo',inv:mb.gasto,v:gb.pagas,b:gb.bruto,l:gb.liq_imp-mb.gasto},
