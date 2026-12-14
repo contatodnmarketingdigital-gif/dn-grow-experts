@@ -264,7 +264,7 @@ function leituras(ini,fim){const m=meta('pagina',ini,fim),gasto=m.gasto;
   /* regra da Delaine (08/12/2026): venda de R$ 397 sem UTM (e sem UTM de orgânico) conta como página de vendas */
   /* regra da Delaine (09/12/2026): toda venda do perpétuo desde 09/11 (bio, sem UTM, assinaturas) conta para a página de vendas, menos as com a UTM do quiz; a oferta Black fica na Black */
   const ehPagina=v=>v.d>='2026-11-09'&&!/BLACK|DESAFIO/i.test(v.oferta)&&v.origem!=='anuncio_quiz';
-  const r1=soma(V.filter(ehPagina));
+  const r1v=soma(V.filter(ehPagina)),rqv=soma(V.filter(v=>v.origem==='anuncio_quiz'));/* 14/12/2026: a página = todo o perpétuo do período (vendas do dia na Greenn) menos as vendas com UTM do quiz; a lista por venda (UTM) só serve para tirar o quiz */const gpP=greenn('perpetuo',ini<'2026-11-09'?'2026-11-09':ini,fim);const r1={n:gpP.pagas-rqv.n,b:gpP.bruto-rqv.b,l:gpP.liquido-rqv.l,as:r1v.as,un:r1v.un};
   const r3=soma(V.filter(v=>NOVO_CHECKOUT.includes(v.prod)&&!/BLACK|EXCE/i.test(v.oferta)&&!/anuncio_(quiz|black)/.test(v.origem)&&diasP.has(v.d)));
   let n2=0,b2=0,fora=0;D.meta.filter(x=>x.f==='pagina'&&dMeta(x)>=ini&&dMeta(x)<=fim).forEach(x=>{n2+=x.compras||0;b2+=x.valor||0;
     if(diasBlack.has(x.d)){fora+=x.assin||0}else{n2+=x.assin||0;b2+=x.v_assin||0}});
