@@ -326,6 +326,16 @@ function oQueTestamos(ini,fim){const c=D.config,LT=leituras(ini,fim);
   return`<section><h2>O que testamos · lucro e retorno por estratégia</h2><p class="sub">${nomeP[periodo]} · retorno = faturamento ÷ investido com imposto · lucro = líquido da Greenn − imposto 6% − anúncio · a página conta todo o perpétuo, menos as vendas com UTM do quiz; o quiz em etapas recebe as vendas com UTM do quiz</p>
   <div class="est">${E.map(card).join('')}${seg}</div></section>`}
 
+/* Melhores criativos do período na visão geral, com a imagem (pedido da Delaine, 14/12/2026) */
+function melhoresGeral(ini,fim){if(!A)return`<section><h2>Melhores criativos</h2><p class="sub">Carregando as imagens…</p></section>`;
+  const adImg=Object.fromEntries(A.ads.map(a=>[a.id,a.img]));
+  const cs=somaAds(c=>c.f==='pagina'||c.f==='desafio',ini,fim,l=>adImg[l.ad]||l.ad).filter(t=>t.compras>0);
+  cs.sort((a,b)=>b.compras-a.compras||(a.gasto/a.compras)-(b.gasto/b.compras));
+  const top=cs.slice(0,4);
+  if(!top.length)return'';
+  return`<section><h2>Melhores criativos · ${nomeP[periodo]}</h2><p class="sub">Os que mais venderam na página de vendas e no desafio, do maior número de vendas para o menor · vendas pelo pixel (a Greenn não diz qual criativo vendeu) · clique na imagem para ver o anúncio</p>
+  <div class="cgrid">${top.map((t,i)=>cardCr(t,'top').replace('<div class="cn">',`<div class="cn"><span class="selo ${t.f==='desafio'?'warn':'ok'}" style="margin-right:6px">${i+1} · ${t.f==='desafio'?'desafio':'página'}</span>`)).join('')}</div></section>`}
+
 function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-new Date(ini))/864e5)+1,c=D.config;
   const m=meta(null,ini,fim),g=greenn(null,ini,fim),pix=m.compras;
   const cpa=g.pagas?m.gasto/g.pagas:null,lucro=g.liq_imp-m.gasto,vdia=g.pagas/dias,ok=cobre(fim);
@@ -357,6 +367,7 @@ function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-n
    <div class="big ${m.gasto?(g.bruto/m.gasto>=2?'ok':g.bruto/m.gasto>=1?'warn':'bad'):''}"><span>Retorno</span><b>${m.gasto?(g.bruto/m.gasto).toLocaleString('pt-BR',{maximumFractionDigits:1})+'x':'—'}</b><small>faturamento ÷ investido</small></div>
   </div></section>
   ${oQueTestamos(ini,fim)}
+  ${melhoresGeral(ini,fim)}
   <section><h2>Metas</h2><p class="sub">A linha preta é a meta</p><div class="metas">
    <div><div class="meta-l"><span>Vendas por dia</span><b>${vdia.toLocaleString('pt-BR',{maximumFractionDigits:1})} de ${c.vendas_dia_meta}</b></div>
     <div class="trilho"><i style="width:${Math.min(100,vdia/(c.vendas_dia_meta*1.5)*100)}%;background:var(--${sv})"></i><span class="alvo" style="left:66.6%"></span></div><div class="trilho-leg"><span>0</span><span>meta ${c.vendas_dia_meta}</span><span>${c.vendas_dia_meta*1.5}</span></div></div>
@@ -495,7 +506,7 @@ function vOrganico(){const o=D.organico||{posts:[],grupos:{},serie:{}};
 let A=null,filtroCr='venda';
 const PAD={ctr:0.01,connect:0.7,pag:0.2,chk:0.2,hook:0.25};
 function somaAds(filtro,ini,fim,chave){const camp=Object.fromEntries(A.camps.map(c=>[c.id,c])),ad=Object.fromEntries(A.ads.map(a=>[a.id,a])),g={};
-  A.linhas.forEach(l=>{const d=l.d<'2026-11-01'?'2026-11-01':l.d;if(d<ini||d>fim)return;const c=camp[l.camp]||{},a=ad[l.ad]||{};if(!filtro(c,a))return;
+  A.linhas.forEach(l=>{const d=l.d<'2026-11-01'?'2026-11-01':l.d;if(d<ini||d>fim)return;const c0=camp[l.camp]||{},a=ad[l.ad]||{},c=a.f?{...c0,f:a.f}:c0;if(!filtro(c,a))return;
     const k=chave(l,c,a),t=g[k]=g[k]||{k,gasto:0,imp:0,cliques:0,v3:0,lpv:0,ic:0,compras:0,leads:0,ativo:false,video:false,link:null,img:null,camps:new Set(),nome:'',c,f:c.f};
     t.gasto+=l.gasto*IMP;t.imp+=l.imp;t.cliques+=l.cliques;t.v3+=l.v3;t.lpv+=l.lpv;t.ic+=l.ic;t.compras+=l.compras;t.leads+=l.leads;
     t.ativo=t.ativo||(a.status==='ACTIVE'&&c.status==='ACTIVE');t.video=t.video||a.video;t.link=t.link||a.link;t.img=t.img||a.img;t.camps.add(c.nome);t.nome=t.nome||a.nome||''});
