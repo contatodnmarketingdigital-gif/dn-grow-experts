@@ -162,6 +162,24 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
 .mt{display:block;font:600 10.5px var(--mono);color:var(--muted);margin-top:2px}
 .cr .mm div.ok,.camp .met div.ok{background:var(--ok-soft)}.cr .mm div.bad,.camp .met div.bad{background:var(--bad-soft)}
 .cr .mm div.ok b{color:var(--ok)}.cr .mm div.bad b{color:var(--bad)}
+/* aba Testes (15/12/2026): um cartão por teste, com o funil em 5 passos e o gargalo marcado */
+.tst{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card);margin-bottom:14px}
+.tst header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
+.tst .num{font:900 15px/1 var(--display);background:var(--accent);color:#fff;border-radius:10px;padding:8px 10px}
+.tst h3{margin:0;font:800 16px/1.25 var(--display);flex:1 1 260px}
+.tst .quando{font:500 12px var(--mono);color:var(--muted);width:100%}
+.etapas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.etapa{border-radius:12px;padding:10px;background:var(--soft);display:flex;flex-direction:column;gap:2px;min-width:0}
+.etapa span{font-size:11.5px;font-weight:700;color:var(--muted)}
+.etapa b{font:800 20px/1.1 var(--display)}
+.etapa small{font-size:11px;color:var(--muted)}
+.etapa.ok{background:var(--ok-soft)}.etapa.ok b{color:var(--ok)}
+.etapa.bad{background:var(--bad-soft)}.etapa.bad b{color:var(--bad)}
+.etapa.gar{outline:3px solid var(--bad);outline-offset:-3px}
+.gar-txt{margin-top:10px;font-size:13.5px;padding:10px 12px;border-radius:10px;background:var(--bad-soft)}
+.gar-txt.ok{background:var(--ok-soft)}
+.tst details{margin-top:10px}.tst summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--accent)}
+@media (max-width:760px){.etapas{grid-template-columns:repeat(2,1fr)}.etapa b{font-size:17px}}
 @media (max-width:760px){.big4,.big5{grid-template-columns:1fr 1fr}.metas,.vs,.veredito{grid-template-columns:1fr}.cascata{height:200px}}
 </style>
 </head><body>
@@ -172,6 +190,7 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
     <a href="#geral" data-v="geral">Visão geral</a>
     <a href="#pagina" data-v="pagina">Página de vendas</a>
     <a href="#desafio" data-v="desafio">Desafio</a>
+    <a href="#testes" data-v="testes">Testes</a>
     <a href="#campanhas" data-v="campanhas">Campanhas</a>
     <a href="#criativos" data-v="criativos">Criativos</a>
     <a href="#organico" data-v="organico">Orgânico</a>
@@ -565,11 +584,63 @@ function vDesafio(){const[ini,fim]=faixa(periodo),m=meta('desafio',ini,fim),g=gr
   <div class="big"><span>Retorno</span><b>${m.gasto?(g.bruto/m.gasto).toLocaleString('pt-BR',{maximumFractionDigits:1})+'x':'—'}</b><small>faturamento ÷ investido</small></div></div>
   <p class="nota">O número que decide se o desafio fica é quantas pessoas compram o anual depois. Ele entra aqui assim que a venda do upsell aparecer na Greenn.</p></section>
   <section><h2>Campanhas do desafio</h2>${tabelaCamp('desafio',ini,fim)}</section>`}
+/* Aba Testes (15/12/2026, pedido da Delaine): cada campanha de teste (página, quiz, desafio) desde 10/11, numerada.
+   Vendas reais = vendas do dia na Greenn do funil (página: todo o perpétuo menos o quiz, regra de 09/12; quiz: UTM do quiz; desafio: oferta Desafio),
+   divididas entre os testes do mesmo funil que gastaram naquele dia, pela proporção do gasto. Gerenciador aparece ao lado, só para comparar. */
+const ETAPAS=[['Gancho 3s','hook',0.25],['Clique (CTR)','ctr',0.01],['Clique → página','connect',0.70],['Página → checkout','pag',0.20],['Checkout → venda','chk',0.20]];
+function testesDados(){const camp=Object.fromEntries(A.camps.map(c=>[c.id,c])),ad=Object.fromEntries(A.ads.map(a=>[a.id,a])),T={},gDia={};
+  A.linhas.forEach(l=>{if(l.d<'2026-11-10'||l.gasto<=0)return;const c=camp[l.camp]||{},a=ad[l.ad]||{},f=a.f||c.f;if(!['pagina','quiz','desafio'].includes(f))return;
+    const t=T[l.camp]=T[l.camp]||{id:l.camp,c,gasto:0,imp:0,impv:0,v3:0,cliques:0,lpv:0,ic:0,ger:0,video:false,dias:new Set(),fs:new Set(),ads:{},vend:0,bruto:0,liq:0};
+    const g=l.gasto*IMP;t.gasto+=g;t.imp+=l.imp;if(a.video){t.impv+=l.imp;t.v3+=l.v3};t.cliques+=l.cliques;t.lpv+=l.lpv;t.ic+=l.ic;t.ger+=l.compras;t.video=t.video||a.video;t.dias.add(l.d);t.fs.add(f);
+    const x=t.ads[a.nome||l.ad]=t.ads[a.nome||l.ad]||{nome:a.nome||l.ad,gasto:0,imp:0,v3:0,cliques:0,lpv:0,ic:0,compras:0,video:a.video,link:a.link};
+    x.gasto+=g;x.imp+=l.imp;x.v3+=l.v3;x.cliques+=l.cliques;x.lpv+=l.lpv;x.ic+=l.ic;x.compras+=l.compras;
+    const k=l.d+'|'+f,gd=gDia[k]=gDia[k]||{tot:0,por:{}};gd.tot+=g;gd.por[l.camp]=(gd.por[l.camp]||0)+g});
+  const gt=greenn(null,'2026-11-01',D.hoje),tx=gt.bruto?gt.liquido/gt.bruto:0.947,V=D.greenn_vendas||[];
+  for(const[k,gd]of Object.entries(gDia)){const[d,f]=k.split('|');let n=0,b=0,lq=0;
+    if(f==='pagina'){const g=greenn('perpetuo',d,d),q=V.filter(v=>v.d===d&&v.origem==='anuncio_quiz');n=g.pagas-q.length;b=g.bruto-q.reduce((s,v)=>s+v.bruto,0);lq=g.liquido-q.reduce((s,v)=>s+(v.liq!=null?v.liq:v.bruto*tx),0)}
+    else if(f==='quiz'){const q=V.filter(v=>v.d===d&&v.origem==='anuncio_quiz');n=q.length;b=q.reduce((s,v)=>s+v.bruto,0);lq=q.reduce((s,v)=>s+(v.liq!=null?v.liq:v.bruto*tx),0)}
+    else{const g=greenn('desafio',d,d);n=g.pagas;b=g.bruto;lq=g.liquido}
+    if(d>D.greenn_ate)continue;
+    for(const[id,g]of Object.entries(gd.por)){const r=gd.tot?g/gd.tot:0;T[id].vend+=n*r;T[id].bruto+=b*r;T[id].liq+=lq*r}}
+  return Object.values(T).filter(t=>t.gasto>=20).map(t=>{const ds=[...t.dias].sort();t.ini=ds[0];t.fim=ds[ds.length-1];return t}).sort((a,b)=>a.ini.localeCompare(b.ini)||b.gasto-a.gasto)}
+function etapasDe(t,vendas,quiz){const v={hook:t.impv?t.v3/t.impv:null,ctr:t.imp?t.cliques/t.imp:null,connect:t.cliques?t.lpv/t.cliques:null,pag:t.lpv?t.ic/t.lpv:null,chk:t.ic?vendas/t.ic:null};
+  const base={hook:t.impv>=500,ctr:t.imp>=500,connect:t.cliques>=20,pag:t.lpv>=20,chk:t.ic>=5};
+  const reg=k=>k==='pag'&&quiz?0.06:ETAPAS.find(e=>e[1]===k)[2];let pior=null;
+  ETAPAS.forEach(([n,k])=>{if(v[k]==null||!base[k])return;const r=v[k]/reg(k);if(r<1&&(!pior||r<pior.r))pior={k,n,r,v:v[k],reg:reg(k)}});
+  return{v,base,reg,pior}}
+const DICA={hook:'Os primeiros 3 segundos do vídeo não prendem: trocar o começo do vídeo (gancho).',ctr:'Pouca gente clica: o anúncio prende, mas não dá motivo para clicar.',connect:'A pessoa clica e não chega na página: página lenta ou link com problema.',pag:'A pessoa chega na página e não clica em comprar: o problema está na página (oferta, prova, botão).',chk:'A pessoa vai para o checkout e não paga: olhar o checkout da Greenn (preço, parcelas, Pix, celular) e recuperar quem não pagou.'};
+function vTestes(){if(!A)return`<section><p class="sub">Carregando os testes…</p></section>`;const c=D.config,TS=testesDados();if(!TS.length)return'<section><p>Nenhum teste com gasto.</p></section>';
+  const nomeT=t=>t.c.nome.replace(/\[(VENDAS|COMPRA|SSD)\]\s*/g,'').replace(/\s*\[\d{2}\/\d{2}\/\d{2}\]\s*$/,'');
+  const conta={};let gasto=0,vend=0,lucro=0;
+  const cards=TS.map((t,i)=>{const quiz=t.fs.has('quiz')&&!t.fs.has('pagina'),des=t.fs.has('desafio'),E=etapasDe(t,t.vend,quiz),meta_=des?10:c.cpa_meta;
+    const l=t.liq-t.bruto*c.imposto-t.gasto,cpa=t.vend>=0.5?t.gasto/t.vend:null,scpa=cpa==null?'nd':cpa<=meta_?'ok':cpa<=meta_*1.5?'warn':'bad';
+    gasto+=t.gasto;vend+=t.vend;lucro+=l;if(E.pior)conta[E.pior.n]=(conta[E.pior.n]||0)+1;
+    const ativo=t.c.status==='ACTIVE';
+    const et=ETAPAS.map(([n,k])=>{const val=E.v[k],cl=val==null||!E.base[k]?'':val>=E.reg(k)?'ok':'bad';return`<div class="etapa ${cl} ${E.pior&&E.pior.k===k?'gar':''}"><span>${n}</span><b>${val==null?'—':pc(val)}</b><small>${val==null?(k==='hook'?'só imagens':'sem dado'):!E.base[k]?'pouco dado':'meta '+pc(E.reg(k))}</small></div>`}).join('');
+    const ads=Object.values(t.ads).filter(a=>a.gasto>=5).sort((a,b)=>b.gasto-a.gasto).map((a,j)=>{const x=taxas(a);return`<tr><td>${j+1}. ${a.link?`<a href="${a.link}" target="_blank" rel="noopener" style="color:var(--fg)">${a.nome}</a>`:a.nome}</td><td>${R(a.gasto)}</td><td>${a.video?pc(x.hook):'—'}</td><td>${pc(x.ctr)}</td><td>${pc(x.pag)}</td><td>${N(a.ic)}</td><td>${N(a.compras)}</td></tr>`}).join('');
+    return`<article class="tst"><header><span class="num">${i+1}</span><h3>${nomeT(t)}</h3>${ativo?'<span class="selo ok">no ar</span>':'<span class="selo nd">pausado</span>'}<span class="selo ${l>=0?'ok':'bad'}">${l>=0?'deu lucro':'prejuízo'}</span>
+     <span class="quando">${br(t.ini)} a ${br(t.fim)} · ${des?'Desafio 7 dias':quiz?'Quiz':'Página de vendas'}</span></header>
+     <div class="big4"><div class="big"><span>Investido</span><b>${R(t.gasto)}</b><small>com imposto do Meta</small></div>
+      <div class="big"><span>Vendas</span><b>${t.vend.toLocaleString('pt-BR',{maximumFractionDigits:1})}</b><small>Greenn · gerenciador marcou ${N(t.ger)}</small></div>
+      <div class="big ${scpa}"><span>Custo por venda</span><b>${cpa?R(cpa):'—'}</b><small>meta até ${R(meta_)}</small></div>
+      <div class="big ${l>=0?'ok':'bad'}"><span>Lucro</span><b>${R(l)}</b><small>faturou ${R(t.bruto)}</small></div></div>
+     <div class="etapas">${et}</div>
+     <div class="gar-txt ${E.pior||scpa==='bad'?'':'ok'}">${E.pior?`<b>Gargalo: ${E.pior.n.toLowerCase()}</b> (${pc(E.pior.v)}, meta ${pc(E.pior.reg)}). ${DICA[E.pior.k]}`:scpa==='bad'?`<b>Os passos estão na meta, mas cada venda custa caro</b> (${R(cpa)}, meta ${R(meta_)}). O problema é o custo para alcançar as pessoas (CPM de ${R2(t.imp?t.gasto/t.imp*1000:0)}) ou o preço baixo do produto para esse custo.`:'<b>Sem gargalo claro</b>: as passagens com dado suficiente estão na meta.'}</div>
+     <details><summary>Ver os ${Object.values(t.ads).filter(a=>a.gasto>=5).length} anúncios deste teste</summary><div class="scroll" style="margin-top:8px"><table><tr><th>Anúncio</th><th>Investido</th><th>Gancho</th><th>CTR</th><th>Pág.→checkout</th><th>Checkouts</th><th>Gerenciador</th></tr>${ads}</table></div></details></article>`});
+  const top=Object.entries(conta).sort((a,b)=>b[1]-a[1]);
+  return`<section><h2>Os testes, um por um</h2><p class="sub">${TS.length} testes de ${br(TS[0].ini)} a ${br(TS[TS.length-1].fim)} · vendas na Greenn lidas até ${br(D.greenn_ate)}</p>
+   <div class="big4"><div class="big"><span>Investido nos testes</span><b>${R(gasto)}</b></div><div class="big"><span>Vendas</span><b>${Math.round(vend)}</b><small>Greenn</small></div>
+    <div class="big ${stCPA(vend?gasto/vend:null)}"><span>Custo por venda</span><b>${vend?R(gasto/vend):'—'}</b><small>todos os testes juntos</small></div>
+    <div class="big ${lucro>=0?'ok':'bad'}"><span>Lucro dos testes</span><b>${R(lucro)}</b></div></div>
+   ${top.length?`<div class="gar-txt" style="margin-top:12px"><b>Onde mais trava:</b> ${top.map(([n,q])=>`${n.toLowerCase()} (${q} teste${q>1?'s':''})`).join(' · ')}</div>`:''}
+   <details style="margin-top:10px"><summary>Como as vendas são contadas</summary><p class="sub" style="margin-top:6px">Vendas reais da Greenn do dia: página = todo o perpétuo do dia menos as vendas com UTM do quiz (regra de 09/12); quiz = vendas com a UTM do quiz; desafio = oferta Desafio. Quando dois testes do mesmo funil rodaram no mesmo dia, as vendas do dia são divididas pelo gasto de cada um (por isso aparecem números quebrados). O gerenciador fica ao lado só para comparar: ele conta também quem só viu o anúncio. A meta de cada passo: gancho 25%, CTR 1%, clique → página 70%, página → checkout 20% (no quiz, 6%, porque o quiz tem várias etapas antes do checkout) e checkout → venda 20%.</p></details></section>
+   ${cards.reverse().join('')}`}
+
 function vNovembro(){const ant=periodo;periodo='nov';let h='';
   try{h=`<div class="aviso">Arquivo de novembro: Black, perpétuo e os testes do quiz, que foram encerrados. Os números de dezembro ficam nas outras abas.</div>`+vGeral()+vBlack()+vQuiz()}finally{periodo=ant}
   return h}
 
-const views={criativos:vCriativos,campanhas:vCampanhas,geral:vGeral,pagina:vPagina,desafio:vDesafio,quiz:vQuiz,organico:vOrganico,black:vBlack,dias:vDias,novembro:vNovembro};
+const views={testes:vTestes,criativos:vCriativos,campanhas:vCampanhas,geral:vGeral,pagina:vPagina,desafio:vDesafio,quiz:vQuiz,organico:vOrganico,black:vBlack,dias:vDias,novembro:vNovembro};
 function render(){let v=(location.hash||'#geral').slice(1);if(!views[v])v='geral';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   const temP=['geral','pagina','desafio','criativos','campanhas'].includes(v);if(periodo==='ant'||periodo==='nov')periodo='mes';
