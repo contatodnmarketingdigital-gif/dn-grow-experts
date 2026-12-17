@@ -238,6 +238,9 @@ if __name__ == "__main__":
     caminho = os.path.join(SITE, "dados.json")
     antes = json.load(open(caminho, encoding="utf-8")) if os.path.exists(caminho) else {}
     m, alertas = meta()
+    if not m:   # Meta fora do ar ou token vencido: não publica relatório zerado
+        if not antes.get("meta"): raise SystemExit("Meta não lido e sem dados anteriores: nada gravado")
+        m = antes["meta"]; alertas.append("Meta não lido nesta atualização: investimento da última leitura")
     if NUVEM:   # na nuvem não há navegador nem arquivos locais: a leitura da Greenn e o orgânico vêm do dados.json anterior
         g = [x for x in antes.get("greenn", []) if x.get("fonte") != "webhook"]
         g_man = antes.get("greenn_manual_ate") or antes.get("greenn_ate")
