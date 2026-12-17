@@ -16,12 +16,12 @@ RECEPTOR = "https://jessica-vendas-greenn.netlify.app/api"
 WEBHOOK_DESDE = "2026-12-15"     # webhook novo ligado em 13/12 à noite: a partir de 15/12 ele cobre o dia inteiro
 RASTREIO_DESDE = "2026-12-14"    # visitas e webhook começaram em 13/12 à noite: 14/12 é o primeiro dia inteiro
 CONTAS = {"8272834789473557": "05", "1290507711934184": "04", "832832578998695": "03", "1735276733963110": "02"}
-CONFIG = {"metas": {  # 17/12/2026: metas do mês (faturamento bruto da Greenn). A de R$ 30 mil foi pedida pela Delaine em 17/12;
-              # as outras são os cenários do plano mandado à Jéssica (PDF de novembro, página de projeção, 09/12).
-              "lista": [{"nome": "Meta do mês", "bruto": 30000},
-                        {"nome": "Jéssica com R$ 10 mil limpos", "bruto": 41288, "vendas": 99, "invest": 15909},
-                        {"nome": "Plano aprovado: R$ 16 mil no Gerenciador", "bruto": 47243, "vendas": 114, "invest": 18213}],
-              "lucro_jessica": 10000, "obs": "Cenários do plano de dezembro: custo por venda de R$ 150 com imposto, gestão R$ 4 mil, plano anual R$ 397."},
+CONFIG = {"metas": {  # 17/12/2026: a projeção mandada à Jéssica no relatório de novembro (PDF de 09/12, página 6): investimento × retorno
+              "fonte": "Projeção de dezembro mandada à Jéssica no relatório de novembro (09/12)",
+              "lista": [{"nome": "Mínimo para a meta (Jéssica com R$ 10 mil limpos)", "bruto": 41288, "vendas": 104, "invest": 15909, "ger": 13976, "lucro_jess": 10043},
+                        {"nome": "R$ 16 mil no Gerenciador", "bruto": 47243, "vendas": 119, "invest": 18213, "ger": 16000, "lucro_jess": 11832},
+                        {"nome": "Escala: 10 vendas por dia", "bruto": 125055, "vendas": 315, "invest": 47559, "ger": 41780, "lucro_jess": 35664}],
+              "lucro_jessica": 10000, "obs": "Custo por venda de R$ 150 com imposto, gestão R$ 4 mil, plano anual R$ 397, R$ 30/dia no perfil."},
           "imposto": 0.06, "parte_dn": 0.40, "cpa_meta": 150, "vendas_dia_meta": 10,
           "obs": "Bruto = preço da oferta. Líquido = depois da taxa da Greenn (o líquido da DN é 40% dele). Imposto 6% sobre o bruto (Simples, faixa 1)."}
 

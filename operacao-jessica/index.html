@@ -713,23 +713,28 @@ function vRastreio(){const R0=D.rastreamento;
 /* METAS */
 /* METAS DO MÊS (17/12/2026): barra com a meta de R$ 30 mil e os cenários do plano aprovado; sempre o mês corrente */
 function blocoMetas(){const M=(D.config||{}).metas;if(!M||!M.lista)return'';
-  const h=D.hoje,ini=h.slice(0,8)+'01',fimM=new Date(Date.UTC(+h.slice(0,4),+h.slice(5,7),0)).getUTCDate(),dia=+h.slice(8,10),rest=Math.max(0,fimM-dia);
-  const g=greenn(null,ini,h),m=meta(null,ini,h),tick=g.pagas?g.bruto/g.pagas:397,proj=g.bruto/dia*fimM;
-  const lucro=g.liq_imp-m.gasto-4000,jess=lucro*0.6,mx=Math.max(...M.lista.map(x=>x.bruto),proj,g.bruto)*1.05;
-  const lin=M.lista.map((x,i)=>{const falta=Math.max(0,x.bruto-g.bruto),pd=rest?falta/rest:falta,vd=pd/tick,st=g.bruto>=x.bruto?'ok':proj>=x.bruto?'ok':proj>=x.bruto*.7?'warn':'bad';
-    return`<div><div class="meta-l"><span>${i===0?'<b>':''}${escH(x.nome)}${i===0?'</b>':''}</span><b>${R(x.bruto)}</b></div>
-     <div class="trilho"><i style="width:${Math.min(100,g.bruto/x.bruto*100)}%;background:var(--${st==='ok'?'ok':st==='warn'?'warn':'bad'})"></i></div>
-     <div class="trilho-leg"><span>${P(g.bruto,x.bruto)} feito</span><span>${falta?`faltam ${R(falta)} · ${R(pd)}/dia ≈ ${vd.toLocaleString('pt-BR',{maximumFractionDigits:1})} vendas/dia`:'meta batida'}</span></div>
-     ${x.invest?`<small class="sub">no plano: ${x.vendas} vendas e ${R(x.invest)} de tráfego com imposto</small>`:''}</div>`}).join('');
-  return`<section><h2>Metas de ${['','janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+h.slice(5,7)]}</h2>
-   <p class="sub">Faturamento bruto na Greenn, do dia 1º até ${br(h)} · ${dia} de ${fimM} dias · faltam ${rest} dias · ${escH(M.obs||'')}</p>
+  const h=D.hoje,ini=h.slice(0,8)+'01',fimM=new Date(Date.UTC(+h.slice(0,4),+h.slice(5,7),0)).getUTCDate(),dia=+h.slice(8,10),rest=Math.max(0,fimM-dia),fr=dia/fimM;
+  const g=greenn(null,ini,h),m=meta(null,ini,h),tick=g.pagas?g.bruto/g.pagas:397,proj=g.bruto/dia*fimM,ret=m.gasto?g.bruto/m.gasto:null;
+  const lucro=g.liq_imp-m.gasto-4000,jess=lucro*0.6,base=M.lista[0];
+  const lin=M.lista.map((x,i)=>{const falta=Math.max(0,x.bruto-g.bruto),pd=rest?falta/rest:falta,vd=pd/tick,st=g.bruto>=x.bruto*fr?'ok':g.bruto>=x.bruto*fr*.7?'warn':'bad';
+    return`<div class="estc ${st}"><h3><span>${['Meta mínima','Plano de dezembro','Meta máxima'][i]||''}<br><small style="font:500 11px var(--body);color:var(--muted)">${escH(x.nome)}</small></span></h3>
+     <div class="ret">${R(x.bruto)} <small>no mês</small></div>
+     <div class="trilho"><i style="width:${Math.min(100,g.bruto/x.bruto*100)}%;background:var(--${st})"></i><span class="alvo" style="left:${fr*100}%"></span></div>
+     <div class="trilho-leg"><span>${P(g.bruto,x.bruto)} feito</span><span>hoje deveria ter ${R(x.bruto*fr)}</span></div>
+     <dl><dt>Investimento no plano</dt><dd>${R(x.invest)}<br><small class="sub">Gerenciador ${R(x.ger)} · ${R(x.ger/fimM)}/dia</small></dd>
+      <dt>Investido até hoje</dt><dd>${R(m.gasto)} <small class="sub">de ${R(x.invest*fr)} previstos</small></dd>
+      <dt>Vendas no plano</dt><dd>${N(x.vendas)} · ${(x.vendas/fimM).toLocaleString('pt-BR',{maximumFractionDigits:1})}/dia</dd>
+      <dt>Retorno no plano</dt><dd>${(x.bruto/x.invest).toLocaleString('pt-BR',{maximumFractionDigits:1})}x</dd>
+      <dt>Lucro da Jéssica no plano</dt><dd>${R(x.lucro_jess)}</dd></dl>
+     <div class="lu"><span>${falta?'Faltam':'Batida'}</span><b>${falta?`${R(falta)} · ${vd.toLocaleString('pt-BR',{maximumFractionDigits:1})} vendas/dia`:'meta batida'}</b></div></div>`}).join('');
+  return`<section><h2>Metas de ${['','janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+h.slice(5,7)]} · investimento × retorno</h2>
+   <p class="sub">${escH(M.fonte||'')} · faturamento bruto da Greenn de 1º até ${br(h)} (${dia} de ${fimM} dias, faltam ${rest}) · a linha preta na barra mostra onde a meta deveria estar hoje · ${escH(M.obs||'')}</p>
    <div class="big4" style="margin-bottom:14px">
-    <div class="big"><span>Faturado no mês</span><b>${R(g.bruto)}</b><small>${N(g.pagas)} vendas · ticket ${R(tick)}</small></div>
-    <div class="big ${proj>=M.lista[0].bruto?'ok':proj>=M.lista[0].bruto*.7?'warn':'bad'}"><span>Ritmo até o fim do mês</span><b>${R(proj)}</b><small>se continuar como está</small></div>
-    <div class="big"><span>Investido com imposto</span><b>${R(m.gasto)}</b><small>Gerenciador ${R(m.gasto/IMP)}</small></div>
-    <div class="big ${jess>=M.lucro_jessica?'ok':jess>0?'warn':'bad'}"><span>Lucro da Jéssica (60%)</span><b>${R(jess)}</b><small>meta ${R(M.lucro_jessica)} · já descontados tráfego e gestão R$ 4 mil</small></div>
-   </div><div class="metas">${lin}</div></section>`}
-
+    <div class="big ${g.bruto>=base.bruto*fr?'ok':'bad'}"><span>Faturado no mês</span><b>${R(g.bruto)}</b><small>${N(g.pagas)} vendas · ticket ${R(tick)} · ritmo: ${R(proj)} no mês</small></div>
+    <div class="big"><span>Investido com imposto</span><b>${R(m.gasto)}</b><small>Gerenciador ${R(m.gasto/IMP)} · no plano mínimo, ${R(base.invest*fr)} até hoje</small></div>
+    <div class="big ${ret>=base.bruto/base.invest?'ok':ret>=1.5?'warn':'bad'}"><span>Retorno real</span><b>${ret?ret.toLocaleString('pt-BR',{maximumFractionDigits:1})+'x':'—'}</b><small>no plano: ${(base.bruto/base.invest).toLocaleString('pt-BR',{maximumFractionDigits:1})}x (faturamento ÷ investido)</small></div>
+    <div class="big ${jess>=M.lucro_jessica*fr?'ok':jess>0?'warn':'bad'}"><span>Lucro da Jéssica (60%)</span><b>${R(jess)}</b><small>meta ${R(M.lucro_jessica)} no mês · já tirados tráfego e gestão R$ 4 mil</small></div>
+   </div><div class="est">${lin}</div></section>`}
 /* FUNIS */
 /* FUNIS, NOVOS E FADIGA, HISTÓRICO (17/12/2026) · dados em analise.json (gerado pelo analise.py) */
 let AN=null;
