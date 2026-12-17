@@ -16,7 +16,13 @@ RECEPTOR = "https://jessica-vendas-greenn.netlify.app/api"
 WEBHOOK_DESDE = "2026-12-15"     # webhook novo ligado em 13/12 à noite: a partir de 15/12 ele cobre o dia inteiro
 RASTREIO_DESDE = "2026-12-14"    # visitas e webhook começaram em 13/12 à noite: 14/12 é o primeiro dia inteiro
 CONTAS = {"8272834789473557": "05", "1290507711934184": "04", "832832578998695": "03", "1735276733963110": "02"}
-CONFIG = {"imposto": 0.06, "parte_dn": 0.40, "cpa_meta": 150, "vendas_dia_meta": 10,
+CONFIG = {"metas": {  # 17/12/2026: metas do mês (faturamento bruto da Greenn). A de R$ 30 mil foi pedida pela Delaine em 17/12;
+              # as outras são os cenários do plano mandado à Jéssica (PDF de novembro, página de projeção, 09/12).
+              "lista": [{"nome": "Meta do mês", "bruto": 30000},
+                        {"nome": "Jéssica com R$ 10 mil limpos", "bruto": 41288, "vendas": 99, "invest": 15909},
+                        {"nome": "Plano aprovado: R$ 16 mil no Gerenciador", "bruto": 47243, "vendas": 114, "invest": 18213}],
+              "lucro_jessica": 10000, "obs": "Cenários do plano de dezembro: custo por venda de R$ 150 com imposto, gestão R$ 4 mil, plano anual R$ 397."},
+          "imposto": 0.06, "parte_dn": 0.40, "cpa_meta": 150, "vendas_dia_meta": 10,
           "obs": "Bruto = preço da oferta. Líquido = depois da taxa da Greenn (o líquido da DN é 40% dele). Imposto 6% sobre o bruto (Simples, faixa 1)."}
 
 def env(n):
@@ -122,6 +128,30 @@ def greenn_vendas():
     # vendas pagas uma a uma com a origem pela UTM (gravado pelo csv_para_dias.py desde 01/12/2026)
     arqs = sorted(glob.glob(os.path.join(RAIZ, "vendas-greenn", "greenn_vendas_*.json")))
     return json.load(open(arqs[-1], encoding="utf-8")) if arqs else []
+
+def vendas_utm(antes, rast):
+    """Vendas pagas uma a uma com a origem (UTM), sem dado pessoal (17/12/2026). Até a data do arquivo vendas_utm_*.txt
+    (leitura da Greenn no Chrome); depois, as vendas do webhook (aba Rastreamento). Na nuvem, o arquivo vem do dados.json anterior."""
+    arqs = sorted(glob.glob(os.path.join(RAIZ, "vendas-greenn", "vendas_utm_*.txt")))
+    if arqs and not NUVEM:
+        base, ate = [], re.search(r"_a_(\d{4}-\d{2}-\d{2})", arqs[-1]).group(1)
+        for l in open(arqs[-1], encoding="utf-8"):
+            if l.startswith("#") or not l.strip(): continue
+            c = l.rstrip("\n").split(";")
+            base.append({"d": c[0][:10], "h": c[0][11:16], "oferta": c[1], "valor": float(c[2] or 0), "src": c[3], "camp": c[5], "ad": c[6], "termo": c[7],
+                         "pg": c[8], "dn1_src": c[9], "dn1_camp": c[10], "fonte": "greenn"})
+    else:
+        base = [v for v in (antes or []) if v.get("fonte") == "greenn"]
+        ate = max((v["d"] for v in base), default="2026-10-31")
+    for d, x in ((rast or {}).get("dias") or {}).items():
+        if d <= ate: continue
+        for v in x.get("vendas", []):
+            if v.get("status") not in ("paid", "approved"): continue
+            u, f = v.get("ultima") or {}, v.get("primeira") or {}
+            base.append({"d": d, "h": str(v.get("quando") or "")[11:16], "oferta": v.get("oferta") or v.get("produto") or "", "valor": float(v.get("valor") or 0),
+                         "src": u.get("src", ""), "camp": u.get("camp", ""), "ad": u.get("ad", ""), "termo": u.get("termo", ""), "pg": v.get("pagina_compra") or "",
+                         "dn1_src": f.get("src", ""), "dn1_camp": f.get("camp", ""), "fonte": "webhook"})
+    return sorted(base, key=lambda v: (v["d"], v["h"]))
 
 def organico():
     # lê o que a rotina do orgânico já gravou (Business Suite + comentários no instagram.com); não abre navegador
@@ -256,9 +286,10 @@ if __name__ == "__main__":
     try: q = quiz()
     except Exception as e: q = antes.get("quiz", {}); alertas.append(f"Quiz não lido ({str(e)[:80]})")
     rs = rastreamento(antes.get("rastreamento"))
+    vu = vendas_utm(antes.get("vendas_utm"), rs)
     dados = {"gerado": (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)).strftime("%d/%m/%Y %H:%M"), "hoje": HOJE.isoformat(), "config": CONFIG,
              "meta": m, "greenn": g, "greenn_ate": g_ate, "greenn_manual_ate": g_man, "greenn_webhook": w_ok,
-             "greenn_vendas": gv, "quiz": q, "organico": org, "rastreamento": rs, "alertas": alertas, "nuvem": NUVEM}
+             "greenn_vendas": gv, "quiz": q, "organico": org, "rastreamento": rs, "vendas_utm": vu, "alertas": alertas, "nuvem": NUVEM}
     os.makedirs(SITE, exist_ok=True)
     json.dump(dados, open(caminho, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("ok", len(m), "linhas Meta ·", len(g), "linhas Greenn até", g_ate, f"(leitura até {g_man}, webhook {len(gw)} linhas)",

@@ -124,6 +124,19 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white
 th:first-child,td:first-child{text-align:left;white-space:normal}
 th{font-weight:600;color:var(--muted);font-size:11.5px}
 .scroll{overflow-x:auto}
+.fst{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:stretch}
+.fst div{background:var(--soft);border-radius:10px;padding:8px 6px;text-align:center;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fst div span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.fst div b{font:800 16px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.fst div small{font-size:11px;color:var(--muted)}.fst div.ok{background:var(--ok-soft)}.fst div.warn{background:var(--warn-soft)}.fst div.bad{background:var(--bad-soft)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700}.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.nd{background:var(--soft);color:var(--muted)}
+.etb{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:6px 0 10px}.etb i{display:flex;align-items:center;justify-content:center;font:700 11px var(--body);color:#fff;min-width:0;overflow:hidden}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}.leg b{color:var(--fg)}
+.leit{margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
+.colsv{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:170px}.colsv>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11.5px;min-width:0}
+.colsv i{width:100%;max-width:46px;border-radius:6px 6px 2px 2px;background:var(--bar)}.colsv b{font:800 13px var(--display)}
+.horas{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:110px}.horas>div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;font-size:9.5px;color:var(--muted)}.horas i{width:100%;background:var(--bar);border-radius:3px 3px 0 0}
+@media (max-width:760px){.fst{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 .rbar{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:2px 10px;align-items:center;font-size:12.5px}
 .rbar .t{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;margin-top:6px}.rbar .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rbar i{display:block;height:8px;border-radius:99px;background:var(--bar)}.rbar .tr{grid-column:1/-1;background:var(--soft);border-radius:99px}
@@ -193,14 +206,17 @@ th{font-weight:600;color:var(--muted);font-size:11.5px}
   <div class="marca"><div><h1>Operação Jéssica</h1><span class="upd" id="upd">carregando…</span></div><div id="sel"></div></div>
   <nav id="nav">
     <a href="#geral" data-v="geral">Visão geral</a>
+    <a href="#funis" data-v="funis">Funis</a>
     <a href="#pagina" data-v="pagina">Página de vendas</a>
     <a href="#desafio" data-v="desafio">Desafio</a>
     <a href="#testes" data-v="testes">Testes</a>
     <a href="#campanhas" data-v="campanhas">Campanhas</a>
     <a href="#criativos" data-v="criativos">Criativos</a>
+    <a href="#fadiga" data-v="fadiga">Novos e fadiga</a>
     <a href="#organico" data-v="organico">Orgânico</a>
     <a href="#rastreio" data-v="rastreio">Rastreamento</a>
     <a href="#dias" data-v="dias">Dia a dia</a>
+    <a href="#historico" data-v="historico">Histórico da conta</a>
     <a href="#novembro" data-v="novembro">Novembro (arquivo)</a>
   </nav>
 </div></div>
@@ -694,7 +710,130 @@ function vRastreio(){const R0=D.rastreamento;
       <td>${(v.caminho||[]).length?`<details><summary>${v.caminho.length} passo${v.caminho.length===1?'':'s'}</summary><ol>${v.caminho.map(c=>`<li>${escH(String(c.q||'').slice(11,16))} ${escH(c.e)} · ${escH(pagCurta(c.p))}</li>`).join('')}</ol></details>`:'—'}</td>
       <td>${v.capi===200?'✓':st==='paga'?'—':''}</td></tr>`}).join('')||'<tr><td colspan="8">Nenhuma venda no período.</td></tr>'}</table></div></section>`}
 
-const views={rastreio:vRastreio,testes:vTestes,criativos:vCriativos,campanhas:vCampanhas,geral:vGeral,pagina:vPagina,desafio:vDesafio,quiz:vQuiz,organico:vOrganico,black:vBlack,dias:vDias,novembro:vNovembro};
+/* METAS */
+/* METAS DO MÊS (17/12/2026): barra com a meta de R$ 30 mil e os cenários do plano aprovado; sempre o mês corrente */
+function blocoMetas(){const M=(D.config||{}).metas;if(!M||!M.lista)return'';
+  const h=D.hoje,ini=h.slice(0,8)+'01',fimM=new Date(Date.UTC(+h.slice(0,4),+h.slice(5,7),0)).getUTCDate(),dia=+h.slice(8,10),rest=Math.max(0,fimM-dia);
+  const g=greenn(null,ini,h),m=meta(null,ini,h),tick=g.pagas?g.bruto/g.pagas:397,proj=g.bruto/dia*fimM;
+  const lucro=g.liq_imp-m.gasto-4000,jess=lucro*0.6,mx=Math.max(...M.lista.map(x=>x.bruto),proj,g.bruto)*1.05;
+  const lin=M.lista.map((x,i)=>{const falta=Math.max(0,x.bruto-g.bruto),pd=rest?falta/rest:falta,vd=pd/tick,st=g.bruto>=x.bruto?'ok':proj>=x.bruto?'ok':proj>=x.bruto*.7?'warn':'bad';
+    return`<div><div class="meta-l"><span>${i===0?'<b>':''}${escH(x.nome)}${i===0?'</b>':''}</span><b>${R(x.bruto)}</b></div>
+     <div class="trilho"><i style="width:${Math.min(100,g.bruto/x.bruto*100)}%;background:var(--${st==='ok'?'ok':st==='warn'?'warn':'bad'})"></i></div>
+     <div class="trilho-leg"><span>${P(g.bruto,x.bruto)} feito</span><span>${falta?`faltam ${R(falta)} · ${R(pd)}/dia ≈ ${vd.toLocaleString('pt-BR',{maximumFractionDigits:1})} vendas/dia`:'meta batida'}</span></div>
+     ${x.invest?`<small class="sub">no plano: ${x.vendas} vendas e ${R(x.invest)} de tráfego com imposto</small>`:''}</div>`}).join('');
+  return`<section><h2>Metas de ${['','janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+h.slice(5,7)]}</h2>
+   <p class="sub">Faturamento bruto na Greenn, do dia 1º até ${br(h)} · ${dia} de ${fimM} dias · faltam ${rest} dias · ${escH(M.obs||'')}</p>
+   <div class="big4" style="margin-bottom:14px">
+    <div class="big"><span>Faturado no mês</span><b>${R(g.bruto)}</b><small>${N(g.pagas)} vendas · ticket ${R(tick)}</small></div>
+    <div class="big ${proj>=M.lista[0].bruto?'ok':proj>=M.lista[0].bruto*.7?'warn':'bad'}"><span>Ritmo até o fim do mês</span><b>${R(proj)}</b><small>se continuar como está</small></div>
+    <div class="big"><span>Investido com imposto</span><b>${R(m.gasto)}</b><small>Gerenciador ${R(m.gasto/IMP)}</small></div>
+    <div class="big ${jess>=M.lucro_jessica?'ok':jess>0?'warn':'bad'}"><span>Lucro da Jéssica (60%)</span><b>${R(jess)}</b><small>meta ${R(M.lucro_jessica)} · já descontados tráfego e gestão R$ 4 mil</small></div>
+   </div><div class="metas">${lin}</div></section>`}
+
+/* FUNIS */
+/* FUNIS, NOVOS E FADIGA, HISTÓRICO (17/12/2026) · dados em analise.json (gerado pelo analise.py) */
+let AN=null;
+const jan=()=>periodo==='hoje'?'3d':periodo==='7d'?'7d':periodo==='nov'||periodo==='ant'?'nov':'mes';
+const nomeJ={'3d':'últimos 3 dias','7d':'últimos 7 dias',mes:'dezembro até hoje',nov:'novembro'};
+const tetoF=t=>t==='desafio'?10:t==='distribuicao'?null:150;
+const corCPA=(c,t)=>{if(c==null||!t)return'nd';return c<=t?'ok':c<=t*1.3?'warn':'bad'};
+function estagios(F,j){const t=F.j[j],r=(F.real||{})[j]||{n:0,v:0},teto=tetoF(F.tipo),cpa=r.n?t.gasto/r.n:null;
+  return`<div class="fst">
+   <div><span>Investido</span><b>${R(t.gasto)}</b><small>com imposto</small></div>
+   <div><span>Impressões</span><b>${N(t.imp)}</b><small>CPM ${t.imp?R2(t.gasto/t.imp*1000):'—'}</small></div>
+   <div class="${stTx(t.cliques,t.imp,.01,.007)}"><span>Cliques</span><b>${N(t.cliques)}</b><small>CTR ${P(t.cliques,t.imp)}</small></div>
+   <div class="${stTx(t.lpv,t.cliques,.7,.5)}"><span>Página carregou</span><b>${N(t.lpv)}</b><small>${P(t.lpv,t.cliques)} dos cliques</small></div>
+   <div class="${stTx(t.ic,t.lpv,.2,.1)}"><span>Checkout</span><b>${N(t.ic)}</b><small>${P(t.ic,t.lpv)} da página · meta ≥ 20%</small></div>
+   <div><span>Compra no pixel</span><b>${N(t.compras)}</b><small>${P(t.compras,t.ic)} do checkout</small></div>
+   <div class="${teto?corCPA(cpa,teto):''}"><span>Vendas reais</span><b>${N(r.n)}</b><small>${cpa?'CPA '+R(cpa):r.n?'':'nenhuma com UTM'}${teto?' · meta ≤ '+R(teto):''}</small></div></div>`}
+function vFunis(){if(!AN)return`<section><p class="sub">Carregando os funis…</p></section>`;const j=jan();
+  const ativos=AN.funis.filter(f=>f.ativo&&f.tipo!=='outros'),ant=AN.funis.filter(f=>!f.ativo&&f.tipo!=='outros');
+  const tot=ativos.reduce((a,f)=>a+f.j[j].gasto,0);
+  const linhas=(lst,jj)=>lst.map(f=>{const t=f.j[jj],r=(f.real||{})[jj]||{n:0,v:0},teto=tetoF(f.tipo),cpa=r.n?t.gasto/r.n:null;
+    return`<tr><td>${luz(teto?(r.n?corCPA(cpa,teto):(t.gasto>=teto?'bad':'nd')):'nd')}<b>${escH(f.nome)}</b><br><small class="sub">${f.rodando?'rodando agora':'parado desde '+br(f.ultimo)} · ${f.criativos} criativo${f.criativos===1?'':'s'}</small></td>
+     <td>${R(t.gasto)}</td><td>${P(t.cliques,t.imp)}</td><td>${P(t.lpv,t.cliques)}</td><td>${P(t.ic,t.lpv)}</td><td>${N(t.compras)}</td><td>${N(r.n)}</td><td>${cpa?R(cpa):'—'}</td><td>${r.v&&t.gasto?(r.v/t.gasto).toLocaleString('pt-BR',{maximumFractionDigits:1})+'x':'—'}</td></tr>`}).join('');
+  const cab='<tr><th>Funil</th><th>Investido</th><th>CTR</th><th>Página carregou</th><th>Página → checkout</th><th>Compras no pixel</th><th>Vendas reais</th><th>CPA real</th><th>Retorno</th></tr>';
+  const fora=Object.entries(AN.vendas_fora||{}).map(([k,v])=>[k,v[j]||{n:0,v:0}]).filter(x=>x[1].n);
+  const nomeFora={bio:'pelo link da bio (Instagram)','sem-utm':'sem UTM','anuncio-sem-campanha':'de anúncio sem campanha na UTM','desafio-sem-utm':'do desafio sem UTM'};
+  return`<section><h2>Funis em teste · ${nomeJ[j]}</h2><p class="sub">Cada página para onde os anúncios levam é um funil · aqui só os que tiveram verba em dezembro; os de novembro ficam embaixo, em "Funis anteriores" · investido com imposto · vendas reais = vendas da Greenn com a UTM do funil (leitura até ${br(AN.vendas_ate)})</p>
+   <div class="scroll"><table>${cab}${linhas(ativos,j)}</table></div>
+   ${fora.length?`<p class="sub" style="margin-top:10px">Vendas reais que não vieram de nenhum funil pago: ${fora.map(([k,v])=>`<b>${N(v.n)}</b> ${escH(nomeFora[k]||k)}`).join(' · ')}</p>`:''}</section>
+  ${ativos.map(f=>`<section><h2>${escH(f.nome)} <span class="pill ${f.rodando?'ok':'nd'}">${f.rodando?'rodando':'parado desde '+br(f.ultimo)}</span></h2>
+    <p class="sub">${tot?P(f.j[j].gasto,tot)+' da verba dos funis':''} · começou em ${br(f.primeiro)} · ${f.criativos} criativo${f.criativos===1?'':'s'} · UTM: ${escH(f.utms.join(', ')||'sem UTM')}${f.rast7&&f.rast7.visitas?` · medido na página (7 dias): ${N(f.rast7.visitas)} visitas e ${N(f.rast7.checkouts)} cliques no checkout (${P(f.rast7.checkouts,f.rast7.visitas)})`:''}</p>${estagios(f,j)}</section>`).join('')}
+  <section><details><summary><h2 style="display:inline">Funis anteriores (${ant.length})</h2> <span class="sub">o que rodou em novembro e não tem verba em dezembro</span></summary>
+   <div class="scroll" style="margin-top:10px"><table>${cab}${linhas(ant,'nov')}</table></div></details></section>`}
+
+const ETAPA={vendendo:['Vendendo','var(--ok)'],escala:['Em escala','#13804a'],esfriando:['Esfriando','var(--warn)'],fadigou:['Fadigou','var(--bad)'],
+ 'nunca-foi-bom':['Gastou e não vendeu bem','#8a2b52'],'testado-nao-vendeu':['Testado · não vendeu','#a3405f'],pausado:['Testado · pausado','#9b8fa6'],aprendizado:['Foi bom · saiu (aprendizado)','#5a6fb0'],
+ observar:['Observar','#c9a227'],'nao-testado-sem-verba':['Ligado sem verba','#b9b0c2'],'nao-testado-parado':['Parado antes de testar','#d8d1de'],distribuicao:['Distribuição','#7fa7c9']};
+const etq=e=>`<span class="pill" style="background:${(ETAPA[e]||[e,'#999'])[1]};color:#fff">${(ETAPA[e]||[e])[0]}</span>`;
+function cpaS(t){return t.compras?R(t.gasto/t.compras):t.gasto?'0 compras':'não rodou'}
+function tend(a,b){if(a==null||b==null)return'—';const d=b-a,s=d<-0.15*a?'bad':d>0.15*a?'ok':'';return`${(a*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}% → <b class="${s==='bad'?'neg':''}" style="color:${s==='bad'?'var(--bad)':s==='ok'?'var(--ok)':'inherit'}">${(b*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}%</b>`}
+function vFadiga(){if(!AN)return`<section><p class="sub">Carregando os criativos…</p></section>`;const C=AN.criativos.filter(c=>c.tipo!=='distribuicao'),RS=AN.resumo_criativos,mes=AN.hoje.slice(0,8)+'01';
+  const novos=C.filter(c=>c.criado>=mes),rod=C.filter(c=>c.rodando),dsn=RS.ultimo_novo?Math.round((new Date(AN.hoje)-new Date(RS.ultimo_novo))/864e5):null;
+  const et=Object.entries(RS.etapas).filter(([e])=>e!=='distribuicao').sort((a,b)=>b[1]-a[1]),tt=et.reduce((a,x)=>a+x[1],0);
+  const fad=C.filter(c=>c.etapa==='fadigou'||c.etapa==='esfriando'),bons=C.filter(c=>['vendendo','escala'].includes(c.etapa));
+  const gastoFad=fad.reduce((a,c)=>a+c.j['7'].gasto,0);
+  const tab=(lst,cols)=>`<div class="scroll"><table><tr><th>Criativo</th><th>Subiu</th><th>Funil</th><th>30 dias</th><th>7 dias</th><th>3 dias</th><th>CTR início → agora</th><th>Gancho início → agora</th><th>Situação</th></tr>
+   ${lst.map(c=>`<tr><td><b>${escH(c.nome)}</b>${c.video?' <small class="sub">vídeo</small>':''}</td><td>${br(c.criado)}</td><td>${escH(c.funis.map(k=>(AN.funis.find(f=>f.k===k)||{nome:k}).nome.replace('Página ','')).join(', '))}</td>
+    <td>${R(c.j['30'].gasto)}<br><small class="sub">${cpaS(c.j['30'])}</small></td><td>${R(c.j['7'].gasto)}<br><small class="sub">${cpaS(c.j['7'])}</small></td><td>${R(c.j['3'].gasto)}<br><small class="sub">${cpaS(c.j['3'])}</small></td>
+    <td>${tend(c.ctr_ini,c.ctr_fim)}</td><td>${tend(c.gancho_ini,c.gancho_fim)}</td><td>${etq(c.etapa)}</td></tr>`).join('')||'<tr><td colspan="9">Nenhum.</td></tr>'}</table></div>`;
+  const lt=[];
+  lt.push(`<b>Teste:</b> ${RS.novos_mes} criativo${RS.novos_mes===1?' novo subiu':'s novos subiram'} em dezembro e ${RS.novos_testados} ${RS.novos_testados===1?'foi testado':'foram testados'} de verdade (gastaram pelo menos 1 teto).${dsn!=null?` O último novo subiu há ${dsn} dia${dsn===1?'':'s'}.`:''}`);
+  if(bons.length)lt.push(`<b>O que vende agora:</b> ${bons.slice(0,4).map(c=>escH(c.nome)).join(' · ')}.`);
+  if(fad.length)lt.push(`<b>O que cansou:</b> ${fad.map(c=>escH(c.nome)+' ('+ETAPA[c.etapa][0].toLowerCase()+')').join(' · ')}, com ${R(gastoFad)} gastos nos últimos 7 dias.`);
+  const nsv=C.filter(c=>c.etapa==='nao-testado-sem-verba');if(nsv.length)lt.push(`<b>Ligados sem verba:</b> ${nsv.length} criativo${nsv.length===1?'':'s'} ligado${nsv.length===1?'':'s'} que a campanha quase não entregou: ninguém sabe se são bons.`);
+  if(RS.vida_mediana!=null)lt.push(`<b>Quanto dura um criativo bom:</b> cerca de ${RS.vida_mediana} dias do primeiro gasto até cansar (mediana).`);
+  lt.push(`<b>Sugestão:</b> a gente acha que vale manter o substituto pronto antes do que está esfriando cair, e dar verba de teste própria (campanha ABO, 20%) para os novos que ficaram sem entrega. O que você acha?`);
+  return`<section><h2>Criativos: novos, testados e fadiga</h2><p class="sub">Um criativo = o mesmo vídeo ou imagem, mesmo rodando em várias campanhas · CPA no pixel (o pixel marca ${Math.round(RS.fator_pixel*100)}% das vendas da página, então a régua de R$ 150 vira ${R(150/RS.fator_pixel)} no pixel) · testado = gastou pelo menos R$ 150 (desafio: R$ 30)</p>
+   <div class="big5">
+    <div class="big"><span>Criativos que já rodaram</span><b>${N(RS.total)}</b><small>${N(RS.testados)} testados de verdade</small></div>
+    <div class="big ${RS.novos_mes?'':'bad'}"><span>Novos em dezembro</span><b>${N(RS.novos_mes)}</b><small>${N(RS.novos_testados)} testados</small></div>
+    <div class="big"><span>Rodando agora</span><b>${N(rod.length)}</b><small>gastaram ontem ou hoje</small></div>
+    <div class="big ${bons.length?'ok':'bad'}"><span>Vendendo bem</span><b>${N(bons.length)}</b><small>dentro da régua em 7 dias</small></div>
+    <div class="big ${fad.length?'warn':''}"><span>Cansando</span><b>${N(fad.length)}</b><small>${R(gastoFad)} em 7 dias</small></div>
+    <div class="big ${dsn>7?'warn':''}"><span>Dias sem criativo novo</span><b>${dsn??'—'}</b><small>último em ${br(RS.ultimo_novo)}</small></div>
+   </div></section>
+  <section><h2>Leitura</h2><ul class="leit">${lt.map(x=>`<li>${x}</li>`).join('')}</ul></section>
+  <section><h2>Em que etapa está cada criativo</h2><p class="sub">${tt} criativos de venda desde outubro</p>
+   <div class="etb">${et.map(([e,n])=>`<i style="width:${n/tt*100}%;background:${(ETAPA[e]||[0,'#999'])[1]}" title="${(ETAPA[e]||[e])[0]}: ${n}">${n/tt>.05?n:''}</i>`).join('')}</div>
+   <div class="leg">${et.map(([e,n])=>`<span><span class="luz" style="background:${(ETAPA[e]||[0,'#999'])[1]}"></span>${(ETAPA[e]||[e])[0]} <b>${n}</b></span>`).join('')}</div></section>
+  <section><h2>Novos de dezembro (${novos.length})</h2><p class="sub">Data de criação no Meta · como ficou cada um dentro da campanha</p>${tab(novos)}</section>
+  <section><h2>Rodando agora (${rod.length})</h2><p class="sub">Janelas de 30, 7 e 3 dias lado a lado · CTR e gancho dos 7 primeiros dias × últimos 7 dias (queda = sinal de cansaço)</p>${tab(rod)}</section>
+  <section><details><summary><h2 style="display:inline">Todos os criativos (${C.length})</h2></summary>${tab(C)}</details></section>`}
+
+const SEMN={seg:'Segunda',ter:'Terça',qua:'Quarta',qui:'Quinta',sex:'Sexta','sáb':'Sábado',dom:'Domingo'};
+function vHistorico(){if(!AN)return`<section><p class="sub">Carregando o histórico…</p></section>`;const H=AN.historico,S=Object.entries(H.semana);
+  const med=S.map(([k,v])=>({k,m:v.dias?v.vendas/v.dias:0,cpa:v.vendas?v.gasto/v.vendas:null,g:v.dias?v.gasto/v.dias:0,v})),mx=Math.max(...med.map(x=>x.m),0.1);
+  const melhor=[...med].sort((a,b)=>b.m-a.m),pior=melhor[melhor.length-1];
+  const hs=H.horas,hm=Math.max(1,...Object.values(hs)),totH=Object.values(hs).reduce((a,b)=>a+b,0);
+  const faixas=[[0,6,'madrugada'],[6,12,'manhã'],[12,18,'tarde'],[18,24,'noite']].map(([a,b,n])=>[n,Object.entries(hs).filter(([h])=>+h>=a&&+h<b).reduce((s,[,v])=>s+v,0)]);
+  const fx=[...faixas].sort((a,b)=>b[1]-a[1])[0];
+  const P0=H.padroes,ord=['começou bem e seguiu bem','começou bem e piorou','começou ruim e melhorou','começou ruim e seguiu ruim','curta demais'],corP={'começou bem e seguiu bem':'ok','começou bem e piorou':'warn','começou ruim e melhorou':'warn','começou ruim e seguiu ruim':'bad','curta demais':'nd'};
+  const camps=H.campanhas.filter(c=>c.padrao!=='curta demais');
+  const sg=AN.seguidores;
+  const lt=[`<b>Melhor dia:</b> ${SEMN[melhor[0].k]} (${melhor[0].m.toLocaleString('pt-BR',{maximumFractionDigits:1})} vendas por dia, em média) e ${SEMN[melhor[1].k]}. O mais fraco é ${SEMN[pior.k].toLowerCase()} (${pior.m.toLocaleString('pt-BR',{maximumFractionDigits:1})}).`,
+    totH?`<b>Horário:</b> a maior parte das vendas sai à ${fx[0]} (${P(fx[1],totH)} das ${totH} vendas com horário).`:'',
+    `<b>Começo de campanha:</b> de ${camps.length} campanhas com pelo menos R$ 200, ${P0['começou bem e seguiu bem']||0} começaram bem e seguiram, ${P0['começou bem e piorou']||0} começaram bem e pioraram, ${P0['começou ruim e melhorou']||0} começaram ruins e melhoraram e ${P0['começou ruim e seguiu ruim']||0} começaram ruins e não melhoraram.`,
+    (P0['começou ruim e melhorou']||0)<=(P0['começou ruim e seguiu ruim']||0)?`<b>O padrão da conta:</b> quando a campanha começa mal, quase nunca vira. A gente acha que vale dar 3 dias e, sem checkout nem venda até lá, trocar o criativo ou a página em vez de esperar. O que você acha?`:`<b>O padrão da conta:</b> várias campanhas começam caras e melhoram depois do aprendizado: vale esperar pelo menos 4 a 7 dias antes de julgar.`].filter(Boolean);
+  return`<section><h2>Histórico da conta</h2><p class="sub">Desde ${br(H.desde)} (depois da Black), só o perpétuo · vendas reais da Greenn · investido com imposto, sem a distribuição</p><ul class="leit">${lt.map(x=>`<li>${x}</li>`).join('')}</ul></section>
+  <section><h2>Vendas por dia da semana</h2><p class="sub">Média de vendas por dia · embaixo, o CPA real daquele dia da semana</p>
+   <div class="colsv">${med.map(x=>`<div><b>${x.m.toLocaleString('pt-BR',{maximumFractionDigits:1})}</b><i style="height:${Math.max(3,x.m/mx*120)}px;background:${x===melhor[0]||x===melhor[1]?'var(--ok)':'var(--bar)'}"></i><span>${x.k}</span><small class="sub">${x.cpa?R(x.cpa):'—'}</small></div>`).join('')}</div></section>
+  ${totH?`<section><h2>Horário das vendas</h2><p class="sub">${totH} vendas com horário (novembro e dezembro, sem a Black)</p>
+   <div class="horas">${Array.from({length:24},(_,h)=>`<div title="${h}h: ${hs[h]||0} vendas"><i style="height:${(hs[h]||0)/hm*90+1}px"></i>${h%3===0?h+'h':''}</div>`).join('')}</div>
+   <div class="leg" style="margin-top:8px">${faixas.map(([n,v])=>`<span>${n} <b>${v}</b></span>`).join('')}</div></section>`:''}
+  <section><h2>Como as campanhas começam</h2><p class="sub">CPA no pixel em cada fase da vida da campanha (pixel serve para comparar fases entre si) · verde dentro da régua no pixel, amarelo até 30% acima, vermelho acima</p>
+   <div class="leg" style="margin-bottom:10px">${ord.filter(k=>P0[k]).map(k=>`<span><span class="pill ${corP[k]}">${k}</span> <b>${P0[k]}</b></span>`).join('')}</div>
+   <div class="scroll"><table><tr><th>Campanha</th><th>Início</th><th>Dias</th><th>Investido</th>${H.campanhas[0]?H.campanhas[0].fases.map(f=>`<th>${f.fase}</th>`).join(''):''}<th>Padrão</th></tr>
+   ${H.campanhas.map(c=>{const r=(c.f==='desafio'?10:150)/AN.resumo_criativos.fator_pixel;return`<tr><td>${escH(c.nome.replace(/\[(CBO|ABO|COMPRA|ADVANTAGE\+)\]\s*/g,'').slice(0,70))}</td><td>${br(c.inicio)}</td><td>${c.dias}</td><td>${R(c.gasto)}</td>
+     ${c.fases.map(f=>`<td>${f.gasto<20?'<span class="sub">—</span>':`${luz(f.cpa?corCPA(f.cpa,r):'bad')}${f.cpa?R(f.cpa):'0 compras'}<br><small class="sub">${R(f.gasto)}</small>`}</td>`).join('')}<td><span class="pill ${corP[c.padrao]}">${c.padrao}</span></td></tr>`}).join('')}</table></div></section>
+  <section><h2>Os seguidores que chegam compram?</h2><p class="sub">A campanha de seguidores leva para o perfil, não para um link: por isso ela não tem UTM e a Greenn não consegue dizer que a venda veio dela. O sinal possível é a venda pelo link da bio (UTM ig / link_in_bio).</p>
+   <div class="scroll"><table><tr><th>Mês</th><th>Investido em seguidores</th><th>Vendas pelo link da bio</th><th>Faturado pela bio</th></tr>
+   ${[...new Set([...Object.keys(sg.gasto_mes),...Object.keys(sg.bio_mes)])].sort().map(m=>`<tr><td>${['','jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+m.slice(5)]}/${m.slice(2,4)}</td><td>${R(sg.gasto_mes[m]||0)}</td><td>${N((sg.bio_mes[m]||{}).n)}</td><td>${R((sg.bio_mes[m]||{}).v)}</td></tr>`).join('')}</table></div>
+   <ul class="leit" style="margin-top:10px"><li>A distribuição começou em ${br(sg.inicio)}. Venda pela bio é de quem já segue, mas não dá para saber se a pessoa chegou pela campanha de seguidores.</li>
+   <li><b>Como medir de verdade:</b> link da bio e links dos stories com UTM própria (ex.: utm_campaign=bio_dez) e uma palavra-chave só para quem chegou pela distribuição no ManyChat; e comparar, no Instagram, os seguidores vindos do anúncio com as vendas da bio semana a semana.</li></ul></section>`}
+
+const views={geral:()=>blocoMetas()+vGeral(),funis:vFunis,fadiga:vFadiga,historico:vHistorico,rastreio:vRastreio,testes:vTestes,criativos:vCriativos,campanhas:vCampanhas,pagina:vPagina,desafio:vDesafio,quiz:vQuiz,organico:vOrganico,black:vBlack,dias:vDias,novembro:vNovembro};
 function render(){let v=(location.hash||'#geral').slice(1);if(!views[v])v='geral';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   const temP=['geral','pagina','desafio','criativos','campanhas'].includes(v);if(periodo==='ant'||periodo==='nov')periodo='mes';
@@ -703,7 +842,7 @@ function render(){let v=(location.hash||'#geral').slice(1);if(!views[v])v='geral
   document.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{filtroCr=b.dataset.fc;render()});
   document.querySelectorAll('.periodos button').forEach(b=>b.onclick=()=>{periodo=b.dataset.p;try{localStorage.setItem('jess-periodo',periodo)}catch(e){};render()})}
 addEventListener('hashchange',render);
-fetch('dados.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;if(D.hoje.slice(8)==='01')D.hoje=addD(D.hoje,-1);document.getElementById('upd').textContent='Atualizado em '+d.gerado+' · vendas Greenn até '+br(d.greenn_ate);render();fetch('anuncios.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{A=a;render()}).catch(()=>{})})
+fetch('dados.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;if(D.hoje.slice(8)==='01')D.hoje=addD(D.hoje,-1);document.getElementById('upd').textContent='Atualizado em '+d.gerado+' · vendas Greenn até '+br(d.greenn_ate);render();fetch('anuncios.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{A=a;render()}).catch(()=>{});fetch('analise.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{AN=a;render()}).catch(()=>{})})
  .catch(e=>{document.getElementById('app').innerHTML='<section><p>Não consegui carregar os dados ('+e.message+').</p></section>'});
 </script>
 

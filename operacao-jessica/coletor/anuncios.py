@@ -13,6 +13,16 @@ def pag(path, p):
     d = get(path, p); out = d.get("data", [])
     while d.get("paging", {}).get("next"): d = get(d["paging"]["next"]); out += d.get("data", [])
     return out
+def destino(cr):
+    """Página para onde o anúncio leva (sem https e sem parâmetros) e a utm_campaign (17/12/2026: funis por página)."""
+    oss = cr.get("object_story_spec") or {}
+    ld, vd = oss.get("link_data") or {}, oss.get("video_data") or {}
+    url = ld.get("link") or ((vd.get("call_to_action") or {}).get("value") or {}).get("link") or \
+          next((u.get("website_url") for u in (cr.get("asset_feed_spec") or {}).get("link_urls", []) if u.get("website_url")), "") or \
+          ((ld.get("call_to_action") or {}).get("value") or {}).get("link") or ""
+    tags = urllib.parse.parse_qs(cr.get("url_tags") or (url.split("?", 1)[1] if "?" in url else ""))
+    dest = re.sub(r"^https?://(www\.)?", "", url.split("?")[0]).rstrip("/")
+    return {"dest": dest, "utm": (tags.get("utm_campaign") or [""])[0]}
 def act(l, t): return sum(float(x["value"]) for x in (l or []) if x["action_type"] == t)
 def thumb(url):
     try:
@@ -45,8 +55,9 @@ for conta, ap in CONTAS.items():
     ids = [i for i, x in ads.items() if x["conta"] == ap]
     for i in range(0, len(ids), 50):
         for x in pag(f"act_{conta}/ads", {"limit": 100, "filtering": json.dumps([{"field": "id", "operator": "IN", "value": ids[i:i + 50]}]),
-                "fields": "id,effective_status,preview_shareable_link,creative.thumbnail_width(600).thumbnail_height(600){thumbnail_url,image_url,video_id,instagram_permalink_url,object_type}"}):
+                "fields": "id,created_time,effective_status,preview_shareable_link,creative.thumbnail_width(600).thumbnail_height(600){thumbnail_url,image_url,video_id,instagram_permalink_url,object_type,url_tags,object_story_spec,asset_feed_spec}"}):
             cr = x.get("creative") or {}
+            ads[x["id"]].update(criado=(x.get("created_time") or "")[:10], **destino(cr))
             ads[x["id"]].update(status=x.get("effective_status"), video=bool(cr.get("video_id")) or cr.get("object_type") == "VIDEO",
                 link=cr.get("instagram_permalink_url") or x.get("preview_shareable_link"), _img=cr.get("thumbnail_url") or cr.get("image_url"))
 # imagem: uma por nome de criativo (o mesmo vídeo roda em vários conjuntos)
