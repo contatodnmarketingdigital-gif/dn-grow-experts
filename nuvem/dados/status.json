@@ -1,6 +1,6 @@
 {
- "rodada": "16/12/2026 20:00",
- "dados_ate": "2026-12-15",
+ "rodada": "17/12/2026 13:30",
+ "dados_ate": "2026-12-16",
  "segredos": {
   "META_ACCESS_TOKEN": true,
   "META_ACCESS_TOKEN_JESSICA": true,
@@ -9,18 +9,17 @@
  },
  "impressao": {
   "META_ACCESS_TOKEN": "81 · a1c782",
-  "META_ACCESS_TOKEN_JESSICA": "89 · 60eaae",
+  "META_ACCESS_TOKEN_JESSICA": "200 · afdabb",
   "META_ACCESS_TOKEN_METRIK": null,
   "VOOMP_KEY_BRAINPRO": "82 · abb8cf"
  },
  "clientes": {
   "brainpro": "sem atualização",
-  "jessica": "sem atualização",
+  "jessica": "atualizado",
   "metrik": "sem atualização"
  },
  "avisos": [
-  "brainpro/Cursos Alexandre: Meta API 400: {\"error\":{\"message\":\"Error validating application. Invalid application ID.\",\"type\":\"OAuthException\",\"code\":190,\"fbtrace_id\":\"AJ7XObZ2eNmAT0QmyH0cDnU\"}}",
-  "jessica/05 - Secar sem Disciplina: Meta API 400: {\"error\":{\"message\":\"Error validating application. Invalid application ID.\",\"type\":\"OAuthException\",\"code\":190,\"fbtrace_id\":\"Ash0tgRiliqW7KKbT7-IE3G\"}}",
+  "brainpro/Cursos Alexandre: Meta API 400: {\"error\":{\"message\":\"Error validating application. Invalid application ID.\",\"type\":\"OAuthException\",\"code\":190,\"fbtrace_id\":\"AvVuRgKb8hOuaUhq2WBphim\"}}",
   "metrik: sem o segredo META_ACCESS_TOKEN_METRIK, ficam os números anteriores"
  ]
 }
