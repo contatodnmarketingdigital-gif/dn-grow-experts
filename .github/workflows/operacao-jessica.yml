@@ -1,0 +1,54 @@
+# Relatório da operação Jéssica na nuvem (16/12/2026): roda de hora em hora no GitHub, com o computador ligado ou não.
+# Puxa o Meta Ads, o quiz, as vendas do webhook novo da Greenn e o rastreamento (receptor na Netlify) e grava
+# operacao-jessica/dados.json. Os criativos (anuncios.json, com imagens) só às 07h, 13h e 19h, para o repositório não crescer.
+# A leitura manual da Greenn e o orgânico continuam vindo do computador (o coletor reaproveita o dados.json anterior).
+# Segredos (Settings > Secrets and variables > Actions): META_ACCESS_TOKEN_JESSICA, QUIZ_KEY_JESSICA, GREENN_KEY_JESSICA, RELATORIO_KEY_JESSICA.
+name: Relatório Jéssica
+
+on:
+  schedule:
+    - cron: "25 * * * *"     # de hora em hora, aos 25 minutos
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [".github/workflows/operacao-jessica.yml", "operacao-jessica/coletor/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: relatorio-jessica
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pillow
+      - name: Coletar
+        env:
+          NUVEM: "1"
+          SITE_DIR: ${{ github.workspace }}/operacao-jessica
+          META_ACCESS_TOKEN_JESSICA: ${{ secrets.META_ACCESS_TOKEN_JESSICA }}
+          QUIZ_KEY_JESSICA: ${{ secrets.QUIZ_KEY_JESSICA }}
+          GREENN_KEY_JESSICA: ${{ secrets.GREENN_KEY_JESSICA }}
+          RELATORIO_KEY_JESSICA: ${{ secrets.RELATORIO_KEY_JESSICA }}
+        run: |
+          cd operacao-jessica/coletor
+          python coletar.py
+          H=$(TZ=America/Sao_Paulo date +%H)
+          if [ "$H" = "07" ] || [ "$H" = "13" ] || [ "$H" = "19" ] || [ "${{ github.event_name }}" != "schedule" ]; then python anuncios.py; fi
+      - name: Publicar
+        run: |
+          git config user.name "dn-grow-nuvem"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add operacao-jessica/dados.json operacao-jessica/anuncios.json
+          if git diff --cached --quiet; then echo "nada mudou"; exit 0; fi
+          git commit -m "Relatório Jéssica: $(TZ=America/Sao_Paulo date '+%d/%m %H:%M')"
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0; sleep 10; done
+          exit 1
