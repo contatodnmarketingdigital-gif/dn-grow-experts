@@ -237,6 +237,12 @@ def greenn_webhook(manual_ate):
         elif "refund" in st or "charge" in st: a["estornos"] += 1; a["v_estorno"] += valor
     return sorted(ag.values(), key=lambda x: (x["d"], x["oferta"])), True
 
+def _brt_hora(v):
+    """'2026-12-16T04:30:21.000000Z' -> '2026-12-16 01:30' (horário de Brasília); vazio se não tiver."""
+    if not v: return ""
+    try: return dt.datetime.fromisoformat(str(v).replace("Z", "+00:00")).astimezone(dt.timezone(dt.timedelta(hours=-3))).strftime("%Y-%m-%d %H:%M")
+    except ValueError: return ""
+
 def pedidos(antes):
     """Pedidos da Greenn um a um, sem dado pessoal (18/12/2026), para separar os Pix gerados em duplicidade.
     Base: o que já estava no dados.json + os arquivos pedidos_greenn_*.json do computador (CSV da Greenn, csv_para_pedidos.py).
@@ -268,7 +274,8 @@ def pedidos(antes):
         ped[sid] = {"id": sid, "d": ant.get("d") or _utc_para_brt(criado), "h": ant.get("h") or h, "valor": float(s.get("amount") or ant.get("valor") or 0),
                     "plano": ant.get("plano") or plano, "metodo": "pix" if met == "PIX" else "cartao" if "CARD" in met else met.lower(), "status": st,
                     "p": hashlib.sha256((k + "|" + base).encode()).hexdigest()[:10] if base else ant.get("p", ""),
-                    "contrato": bool(s.get("contract_id") or c.get("client_has_contract_id") or ant.get("contrato")), "fonte": "webhook"}
+                    "contrato": bool(s.get("contract_id") or c.get("client_has_contract_id") or ant.get("contrato")), "fonte": "webhook",
+                    "pg": _brt_hora(s.get("paid_at")) or ant.get("pg", "")}
     return sorted(ped.values(), key=lambda x: (x["d"], x["h"]))
 
 def rastreamento(antes):
