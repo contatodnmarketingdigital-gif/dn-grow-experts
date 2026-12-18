@@ -4,7 +4,7 @@ class comum:  # o bater_voomp usa só o norm() da peça comum
     @staticmethod
     def norm(s): return unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower()
 
-URL = "https://brainpro-vendas-voomp.netlify.app/api/voomp"
+URL = "https://painel.brainproacademy.com/api/voomp"
 APROVADO = {"paid", "approved", "aprovado", "aprovada", "pago", "paga", "completed", "complete", "concluida", "concluído", "concluido", "sale_approved", "purchase_approved"}
 ESTORNO = {"refunded", "reembolsado", "reembolsada", "chargeback", "estornado", "estornada", "canceled", "cancelled", "cancelado", "cancelada"}
 
@@ -15,7 +15,7 @@ def chave():
         import winreg
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as r:
             k = winreg.QueryValueEx(r, "VOOMP_KEY_BRAINPRO")[0]
-    return k
+    return (k or "").strip()   # o segredo colado no GitHub pode vir com espaço ou quebra de linha (16/12/2026)
 
 
 def achatar(d, pre=""):
