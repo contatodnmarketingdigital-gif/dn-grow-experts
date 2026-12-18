@@ -237,6 +237,40 @@ def greenn_webhook(manual_ate):
         elif "refund" in st or "charge" in st: a["estornos"] += 1; a["v_estorno"] += valor
     return sorted(ag.values(), key=lambda x: (x["d"], x["oferta"])), True
 
+def pedidos(antes):
+    """Pedidos da Greenn um a um, sem dado pessoal (18/12/2026), para separar os Pix gerados em duplicidade.
+    Base: o que já estava no dados.json + os arquivos pedidos_greenn_*.json do computador (CSV da Greenn, csv_para_pedidos.py).
+    Por cima, os avisos do webhook (último status de cada venda). A pessoa é um código: hash do CPF com a chave GREENN_KEY_JESSICA."""
+    import hashlib
+    ped = {p["id"]: p for p in (antes or []) if p.get("id")}
+    if not NUVEM:
+        for arq in sorted(glob.glob(os.path.join(RAIZ, "vendas-greenn", "pedidos_greenn_*.json"))):
+            for p in json.load(open(arq, encoding="utf-8")): ped[p["id"]] = p
+    k = env("GREENN_KEY_JESSICA")
+    if not k: return sorted(ped.values(), key=lambda x: (x["d"], x["h"]))
+    try: evs = _get(f"{RECEPTOR}/greenn-dn?k={k}&desde={WEBHOOK_DESDE}")["eventos"]
+    except Exception as e:
+        print("pedidos: webhook não lido:", str(e)[:150]); return sorted(ped.values(), key=lambda x: (x["d"], x["h"]))
+    for e in sorted(evs, key=lambda e: e.get("recebido", "")):
+        c = e.get("corpo") or {}; s = c.get("sale") or {}; cl = c.get("client") or {}
+        sid = str(s.get("id") or "")
+        if not (sid.isdigit() and int(sid) >= 1000000): continue
+        st = str(c.get("currentStatus") or s.get("status") or "").lower()
+        if not st: continue
+        base = re.sub(r"\D", "", str(cl.get("document") or cl.get("cpf_cnpj") or "")) or str(cl.get("email") or "").strip().lower()
+        oferta = str((c.get("offer") or {}).get("name") or c.get("oferta") or "").upper()
+        plano = next((x.capitalize() for x in ("DESAFIO", "ANUAL", "SEMESTRAL", "MENSAL") if x in oferta), oferta.title())
+        criado = s.get("created_at") or e.get("recebido") or ""
+        try: h = dt.datetime.fromisoformat(criado.replace("Z", "+00:00")).astimezone(dt.timezone(dt.timedelta(hours=-3))).strftime("%H:%M")
+        except ValueError: h = ""
+        met = str(s.get("method") or "").upper()
+        ant = ped.get(sid, {})
+        ped[sid] = {"id": sid, "d": ant.get("d") or _utc_para_brt(criado), "h": ant.get("h") or h, "valor": float(s.get("amount") or ant.get("valor") or 0),
+                    "plano": ant.get("plano") or plano, "metodo": "pix" if met == "PIX" else "cartao" if "CARD" in met else met.lower(), "status": st,
+                    "p": hashlib.sha256((k + "|" + base).encode()).hexdigest()[:10] if base else ant.get("p", ""),
+                    "contrato": bool(s.get("contract_id") or c.get("client_has_contract_id") or ant.get("contrato")), "fonte": "webhook"}
+    return sorted(ped.values(), key=lambda x: (x["d"], x["h"]))
+
 def rastreamento(antes):
     """Jornada das vendas (visitas, cliques no checkout, vendas do webhook e o que o pixel marcou), dia a dia.
     Reaproveita os dias fechados que já estavam no dados.json; busca de novo só ontem e hoje. Sem nome de cliente."""
@@ -287,9 +321,10 @@ if __name__ == "__main__":
     except Exception as e: q = antes.get("quiz", {}); alertas.append(f"Quiz não lido ({str(e)[:80]})")
     rs = rastreamento(antes.get("rastreamento"))
     vu = vendas_utm(antes.get("vendas_utm"), rs)
+    pd = pedidos(antes.get("pedidos"))
     dados = {"gerado": (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)).strftime("%d/%m/%Y %H:%M"), "hoje": HOJE.isoformat(), "config": CONFIG,
              "meta": m, "greenn": g, "greenn_ate": g_ate, "greenn_manual_ate": g_man, "greenn_webhook": w_ok,
-             "greenn_vendas": gv, "quiz": q, "organico": org, "rastreamento": rs, "vendas_utm": vu, "alertas": alertas, "nuvem": NUVEM}
+             "greenn_vendas": gv, "quiz": q, "organico": org, "rastreamento": rs, "vendas_utm": vu, "pedidos": pd, "alertas": alertas, "nuvem": NUVEM}
     os.makedirs(SITE, exist_ok=True)
     json.dump(dados, open(caminho, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("ok", len(m), "linhas Meta ·", len(g), "linhas Greenn até", g_ate, f"(leitura até {g_man}, webhook {len(gw)} linhas)",

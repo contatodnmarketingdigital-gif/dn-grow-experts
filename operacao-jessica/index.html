@@ -377,6 +377,27 @@ function melhoresGeral(ini,fim){if(!A)return`<section><h2>Melhores criativos</h2
   return`<section><h2>Melhores criativos · ${nomeP[periodo]}</h2><p class="sub">Os que mais venderam na página de vendas e no desafio, do maior número de vendas para o menor · vendas pelo pixel (a Greenn não diz qual criativo vendeu) · clique na imagem para ver o anúncio</p>
   <div class="cgrid">${top.map((t,i)=>cardCr(t,'top').replace('<div class="cn">',`<div class="cn"><span class="selo ${t.f==='desafio'?'warn':'ok'}" style="margin-right:6px">${i+1} · ${t.f==='desafio'?'desafio':'página'}</span>`)).join('')}</div></section>`}
 
+function pixDados(ini,fim){const P=(D.pedidos||[]).filter(x=>x.metodo==='pix'&&x.d>=ini&&x.d<=fim&&x.status!=='refused');if(!P.length)return null;
+  const pago=s=>s==='paid'||s==='approved',por={};P.forEach(x=>{(por[x.p||x.id]=por[x.p||x.id]||[]).push(x)});
+  const t={ger:P.length,v_ger:0,pagos:0,v_pagos:0,rep:0,rep_auto:0,rep_outro:0,pessoas:0,sem_pagar:0,v_sem_pagar:0,pagou_depois:0,lista:[]};
+  P.forEach(x=>{t.v_ger+=x.valor;if(pago(x.status)){t.pagos++;t.v_pagos+=x.valor}});
+  Object.values(por).forEach(l=>{l.sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));t.pessoas++;const pg=l.filter(x=>pago(x.status)),extra=l.length-1;
+    t.rep+=extra;l.slice(1).forEach(x=>x.contrato?t.rep_auto++:t.rep_outro++);
+    if(!pg.length){t.sem_pagar++;t.v_sem_pagar+=l[l.length-1].valor}else if(l.some(x=>!pago(x.status)&&x.d+x.h<pg[0].d+pg[0].h))t.pagou_depois++;
+    if(l.length>1)t.lista.push({n:l.length,pagos:pg.length,planos:[...new Set(l.map(x=>x.plano))].join(', '),auto:l.filter(x=>x.contrato).length,ini:l[0].d,fim:l[l.length-1].d})});
+  t.lista.sort((a,b)=>b.n-a.n);return t}
+function blocoPix(ini,fim){const t=pixDados(ini,fim);if(!t)return'';const naoPagos=t.ger-t.pagos;
+  return`<section><h2>Pix: gerados × pagos × repetidos</h2><p class="sub">Cada Pix gerado na Greenn no período. Repetido = a mesma pessoa gerou outro Pix (só o primeiro conta como pedido). Cobrança automática = Pix que a Greenn gera sozinha para a assinatura.</p>
+  <div class="big4">
+   <div class="big"><span>Pix gerados</span><b>${N(t.ger)}</b><small>${R(t.v_ger)} · ${N(t.pessoas)} pessoa(s)</small></div>
+   <div class="big ok"><span>Pix pagos</span><b>${N(t.pagos)}</b><small>${R(t.v_pagos)}</small></div>
+   <div class="big warn"><span>Repetidos</span><b>${N(t.rep)}</b><small>${N(t.rep_auto)} cobrança automática · ${N(t.rep_outro)} a pessoa gerou de novo</small></div>
+   <div class="big bad"><span>Pessoas que não pagaram</span><b>${N(t.sem_pagar)}</b><small>${R(t.v_sem_pagar)} a recuperar · contando 1 Pix por pessoa</small></div>
+  </div>
+  <p class="sub" style="margin-top:10px">Dos ${N(naoPagos)} Pix não pagos, ${N(t.rep)} são repetição da mesma pessoa${t.pagou_depois?` e ${N(t.pagou_depois)} pessoa(s) gerou Pix, não pagou e depois pagou outro`:''}. O número que importa para recuperar é o de pessoas: ${N(t.sem_pagar)}.</p>
+  ${t.lista.length?`<table style="margin-top:10px"><tr><th>Quem gerou mais de um Pix</th><th>Pix</th><th>Pagos</th><th>Plano</th><th>Cobrança automática</th><th>De / até</th></tr>
+  ${t.lista.map((x,i)=>`<tr><td>Pessoa ${i+1}</td><td>${N(x.n)}</td><td>${x.pagos?N(x.pagos):'nenhum'}</td><td>${escH(x.planos)}</td><td>${x.auto?N(x.auto)+' de '+N(x.n):'não'}</td><td>${br(x.ini)}${x.ini!==x.fim?' a '+br(x.fim):''}</td></tr>`).join('')}</table>`:''}
+  <p class="sub" style="margin-top:8px">Pedidos lidos desde 01/12 (arquivo da Greenn) e, depois, pelo aviso automático da Greenn. Sem nome: cada pessoa vira um código.</p></section>`}
 function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-new Date(ini))/864e5)+1,c=D.config;
   const m=meta(null,ini,fim),g=greenn(null,ini,fim),pix=m.compras;
   const cpa=g.pagas?m.gasto/g.pagas:null,lucro=g.liq_imp-m.gasto,vdia=g.pagas/dias,ok=cobre(fim);
@@ -394,7 +415,9 @@ function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-n
   (vdia>=c.vendas_dia_meta?bom:ruim).push(`${vdia.toLocaleString('pt-BR',{maximumFractionDigits:1})} vendas por dia (meta ${c.vendas_dia_meta})`);
   (lucro>=0?bom:ruim).push(`Lucro de ${R(lucro)} depois de taxa, imposto e anúncio`);
   [['Página de vendas',funilPagina(mp).pior,mp],['Quiz',funilQuiz(q,mq).pior,mq]].forEach(([n,p,x])=>{if(!x.gasto)return;if(p)ruim.push(`${n}: gargalo em "${p.n.toLowerCase()}" (${(p.r*100).toFixed(1).replace('.',',')}%)`);else bom.push(`${n}: sem gargalo claro no período`)});
-  if(g.aguardando)ruim.push(`${g.aguardando} Pix não pagos (${R(g.v_aguardando)}) para recuperar`);
+  const px=pixDados(ini,fim);
+  if(px&&px.sem_pagar)ruim.push(`${px.sem_pagar} pessoa(s) geraram Pix e não pagaram (${R(px.v_sem_pagar)}) para recuperar · ${px.rep} Pix repetidos não entram nessa conta`);
+  else if(!px&&g.aguardando)ruim.push(`${g.aguardando} Pix não pagos (${R(g.v_aguardando)}) para recuperar`);
   if(g.pagas&&pix/g.pagas<0.7)ruim.push(`O pixel só enxerga ${P(pix,g.pagas)} das vendas: o Meta otimiza no escuro`);
   const pmax=Math.max(1,g.pagas,pix);
   return`${!ok?`<div class="aviso">⚠️ Vendas da Greenn lidas até <b>${br(D.greenn_ate)}</b>. Depois disso o número de vendas fica abaixo do real até a próxima leitura. O pixel marcou ${N(pix)} compra(s) no período.</div>`:''}
@@ -407,6 +430,7 @@ function vGeral(){const[ini,fim]=faixa(periodo),dias=Math.round((new Date(fim)-n
    <div class="big ${lucro>=0?'ok':'bad'}"><span>Lucro</span><b>${R(lucro)}</b><small>depois de taxa, imposto e anúncio</small></div>
    <div class="big ${m.gasto?(g.bruto/m.gasto>=2?'ok':g.bruto/m.gasto>=1?'warn':'bad'):''}"><span>Retorno</span><b>${m.gasto?(g.bruto/m.gasto).toLocaleString('pt-BR',{maximumFractionDigits:1})+'x':'—'}</b><small>faturamento ÷ investido</small></div>
   </div></section>
+  ${blocoPix(ini,fim)}
   ${oQueTestamos(ini,fim)}
   ${melhoresGeral(ini,fim)}
   <section><h2>Metas</h2><p class="sub">A linha preta é a meta</p><div class="metas">
@@ -850,5 +874,4 @@ addEventListener('hashchange',render);
 fetch('dados.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;if(D.hoje.slice(8)==='01')D.hoje=addD(D.hoje,-1);document.getElementById('upd').textContent='Atualizado em '+d.gerado+' · vendas Greenn até '+br(d.greenn_ate);render();fetch('anuncios.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{A=a;render()}).catch(()=>{});fetch('analise.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{AN=a;render()}).catch(()=>{})})
  .catch(e=>{document.getElementById('app').innerHTML='<section><p>Não consegui carregar os dados ('+e.message+').</p></section>'});
 </script>
-
 </body></html>
