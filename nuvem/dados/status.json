@@ -1,5 +1,5 @@
 {
- "rodada": "22/12/2026 14:31",
+ "rodada": "22/12/2026 18:24",
  "dados_ate": "2026-12-21",
  "segredos": {
   "META_ACCESS_TOKEN": true,
@@ -19,7 +19,7 @@
   "metrik": "sem atualização"
  },
  "avisos": [
-  "brainpro/Cursos Alexandre: Meta API 400: {\"error\":{\"message\":\"Error validating application. Invalid application ID.\",\"type\":\"OAuthException\",\"code\":190,\"fbtrace_id\":\"A_YvvwdY-62i9Rn9tShWDDZ\"}}",
+  "brainpro/Cursos Alexandre: Meta API 400: {\"error\":{\"message\":\"Error validating application. Invalid application ID.\",\"type\":\"OAuthException\",\"code\":190,\"fbtrace_id\":\"AehkAAjjgaXd7qERnElWR8u\"}}",
   "metrik: sem o segredo META_ACCESS_TOKEN_METRIK, ficam os números anteriores"
  ]
 }
